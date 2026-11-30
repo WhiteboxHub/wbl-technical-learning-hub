@@ -114,3 +114,13 @@ By the end of this module, candidates can:
 4. Verify `/health` and `/docs` (Swagger UI) at `http://localhost:8000/docs`.
 5. Run the unit tests inside the container: `docker exec api-test pytest -q`.
 6. Stop and remove `api-test`.
+
+### Quick Command Recap (Module 2)
+```bash
+docker build -t cargo-api:1.0 ./api           # Build image from api/Dockerfile
+docker images                                 # List local images and sizes
+docker history cargo-api:1.0                  # Inspect image layers
+docker run -d --name api-test -p 8000:8000 cargo-api:1.0  # Run built image
+docker exec api-test whoami                   # Confirm non-root user (harbor)
+docker rmi cargo-api:1.0                      # Remove image
+```

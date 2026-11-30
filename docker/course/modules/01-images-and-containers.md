@@ -173,3 +173,14 @@ By the end of this module, candidates can:
 3. View its access logs with `docker logs dock-1`.
 4. Exec into `dock-1` and inspect `/etc/nginx/conf.d/default.conf`.
 5. Stop and remove `dock-1`, then confirm `docker ps -a` is clean.
+
+### Quick Command Recap (Module 1)
+```bash
+docker info                                   # Verify Docker daemon is running
+docker pull nginx:alpine                      # Download an image
+docker run -d --name dock-1 -p 8081:80 nginx:alpine  # Start detached with port mapping
+docker ps -a                                  # List running & stopped containers
+docker logs dock-1                            # View container stdout/stderr
+docker exec -it dock-1 sh                     # Open a shell inside a running container
+docker stop dock-1 && docker rm dock-1        # Stop and remove container
+```

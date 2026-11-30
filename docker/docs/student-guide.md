@@ -25,6 +25,10 @@ Docker solves that by packing your app **together with** its exact Python runtim
 ## 2. Before Class: Get Your Laptop Ready (5 Minutes)
 You only need two things:
 - **Docker Desktop** (macOS / Windows) or **Docker Engine + Compose v2** (Linux): https://www.docker.com/products/docker-desktop/
+  - *Quick install by OS* (or just tell your AI assistant **"set up my environment"** and it will install it for you):
+    - **macOS (Homebrew):** `brew install --cask docker`
+    - **Windows (PowerShell):** `winget install -e --id Docker.DockerDesktop`
+    - **Linux (Ubuntu/Debian):** `curl -fsSL https://get.docker.com | sh`
 - A terminal with `curl` (built into macOS/Linux; on Windows, use **WSL2** or **Git Bash**)
 
 ### Quick Setup
@@ -108,21 +112,34 @@ curl -s http://localhost:8000/stats
 ## 6. Commands You'll Actually Use
 
 ```bash
-# Check what's running & read logs
+# Build & manage images
+docker build -t cargo-api:1.0 ./api     # Build an image from api/Dockerfile
+docker images                           # List images on your laptop
+docker rmi cargo-api:1.0                # Delete an image
+
+# Create, run & manage containers
+docker run -d --name harbor-api -p 8000:8000 cargo-api:1.0  # Create & start a container in background
+docker ps                               # See running containers
 docker ps -a                            # See all containers (running and stopped)
 docker logs -f harbor-api               # Watch live logs from the API
 docker exec -it harbor-api bash         # Open a terminal inside the container
+docker stop harbor-api                  # Stop a running container
+docker rm harbor-api                    # Delete a stopped container
 
-# Build & inspect images
-docker images                           # List images on your laptop
-docker compose build api                # Rebuild just the API image
-
-# Volumes & Networks
+# Volumes (persistent data)
+docker volume create cargo-data         # Create a named volume
 docker volume ls                        # List saved data volumes
-docker network inspect harbor-net       # See which containers are on the network
+docker run -d -v cargo-data:/data cargo-api:1.0  # Attach a volume when starting a container
 
-# Docker Compose (your daily workflow)
+# Networks (container-to-container communication)
+docker network create harbor-net        # Create a custom bridge network
+docker network ls                       # List Docker networks
+docker network inspect harbor-net       # See which containers are on the network
+docker run -d --network harbor-net --name redis redis:7-alpine  # Start a container on the network
+
+# Docker Compose (your daily workflow — builds, volumes & networks in one command)
 docker compose up --build -d            # Build and start everything in the background
+docker compose build api                # Rebuild just the API image
 docker compose ps                       # Check if services are Up and (healthy)
 docker compose exec api pytest -q       # Run automated tests inside the container
 docker compose down                     # Stop and remove containers (KEEPS your data)

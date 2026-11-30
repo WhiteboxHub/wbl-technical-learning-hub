@@ -25,9 +25,10 @@ Activate the matching mode based on user intent:
   - Execute live `docker` / `docker compose` / `curl` commands (and `./scripts/break.sh <loopback-bind|localhost-redis|readonly-data|redis-down>` / `./scripts/fix.sh` in Module 5) and show actual observed output.
   - Log completed/skipped beats to `.class/progress.md`.
 
-### Mode 2: Self-Paced Candidate Learning (`learn module N`, `study module N`, `resume`)
+### Mode 2: Self-Paced Candidate Learning (`learn module N`, `study module N`, `resume`, `check my progress`)
 - **Rules:**
-  - Check `.practice/progress.md` first (create it if missing). If resuming, skip already-completed beats and pick up from the next **Remaining / Pending Topic**.
+  - Check `.practice/progress.md` first (create it if missing). On `check my progress`, summarize completed beats, `Weak Areas`, and the next recommended topic.
+  - If resuming, skip already-completed beats and pick up from the next **Remaining / Pending Topic**.
   - Present one beat at a time from `course/modules/0N-*.md` with Story Anchor, Key Concepts, Live Demo, and **one** Socratic check question (never leak the answer alongside the question).
   - Update `.practice/progress.md` after each beat and guide through the End-of-Module Lab.
 
@@ -42,7 +43,8 @@ Activate the matching mode based on user intent:
 - Ask 1 question at a time, wait for the candidate's answer, and coach with **Strong Signal / Competent / Shallow / Red Flag**, what the interviewer is testing, common mistakes, and a production-grade model answer.
 
 ### Mode 5: Setup & Health Verification (`set up the class`, `set up my environment`)
-- Verify Docker + Compose v2 (`docker --version`, `docker compose version`), modules `01`–`05`, `api/Dockerfile`, `api/app/` (`main.py`, `database.py`, `schemas.py`), `docker-compose.yml`, and `scripts/*.sh`.
+- Verify Docker + Compose v2 (`docker --version`, `docker compose version`). If missing, detect OS and offer to auto-install (ask confirmation first): macOS `brew install --cask docker`, Windows `winget install -e --id Docker.DockerDesktop`, Linux `curl -fsSL https://get.docker.com | sh`, or fallback to `https://www.docker.com/products/docker-desktop/`.
+- Verify modules `01`–`05`, `api/Dockerfile`, `api/app/` (`main.py`, `database.py`, `schemas.py`), `docker-compose.yml`, and `scripts/*.sh`.
 - Run `./scripts/setup.sh` and `docker compose exec api pytest -q`, then report readiness (`STATUS: READY TO TEACH` or candidate next steps).
 
 ---

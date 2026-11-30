@@ -122,3 +122,12 @@ By the end of this module, candidates can:
 4. Force-remove the running container (`docker rm -f ...`).
 5. Start a new container attached to `harbor-lab-vol:/data` and confirm `GET /containers` still returns both records.
 6. Clean up the container and remove `harbor-lab-vol` with `docker volume rm`.
+
+### Quick Command Recap (Module 3)
+```bash
+docker volume create harbor-lab-vol           # Create a named volume
+docker volume ls                              # List all volumes
+docker run -d -v harbor-lab-vol:/data -p 8000:8000 cargo-api:1.0  # Mount named volume
+docker run -d -v "$(pwd)/api/app:/srv/app" -p 8000:8000 cargo-api:1.0  # Bind mount local code
+docker volume rm harbor-lab-vol               # Delete an unused volume
+```

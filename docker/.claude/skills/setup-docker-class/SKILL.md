@@ -15,7 +15,11 @@ You are preparing the live classroom environment for **Docker — Images, Contai
 2. **Run Live Stack Check**:
    - Run `./scripts/setup.sh` in the terminal.
    - Translate exit codes into plain English if it fails:
-     - `10`: Docker or Compose v2 is not installed.
+     - `10`: Docker or Compose v2 is not installed — detect the OS and offer to install it (ask confirmation first):
+       - macOS: `brew install --cask docker && open -a Docker`
+       - Windows: `winget install -e --id Docker.DockerDesktop`
+       - Linux: `curl -fsSL https://get.docker.com | sh`
+       - Or direct to `https://www.docker.com/products/docker-desktop/`.
      - `11`: Docker Desktop is not running — ask the instructor to start Docker Desktop and wait for the whale icon to settle.
      - `12`: Port `8000` is in use (often `http-course` API is still running) — offer to inspect with `lsof -i :8000` or `docker ps`.
      - `13` / `14`: Show the last 20 lines of `docker compose logs api` and diagnose.

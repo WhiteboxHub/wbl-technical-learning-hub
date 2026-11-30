@@ -25,8 +25,14 @@ Activate docker-skill in Dynamic Interview Prep Mode. Ask me one realistic produ
 
 ## 2. Claude Code
 
+### Instructor Delivery Mode:
 ```bash
 claude "Use .claude/skills/teach-docker-class/SKILL.md and instructor-steps.md. Act as my live teaching co-pilot for Module 1."
+```
+
+### Candidate Self-Paced & Practice Mode:
+```bash
+claude "Use .claude/skills/practice-docker/SKILL.md. Check .practice/progress.md and help me learn module 1 step-by-step with live demos and check questions."
 ```
 
 ---

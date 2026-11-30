@@ -38,7 +38,13 @@ For each beat (`### Beat N.M — title`):
 ---
 
 ## Instructor Commands
-`next` · `back` · `repeat` (re-run demo) · `skip` (log as skipped) · `more` (extra Shipping Container analogy or example) · `status` (progress & elapsed time) · `take over` (pause while instructor leads) · `jump N.M` · `end`.
+- **Pacing**: `next` · `back` · `repeat` (re-run demo) · `skip` (log as skipped) · `more` (extra Shipping Container analogy/example) · `status` (progress & elapsed time) · `take over` (pause while instructor leads) · `jump N.M` · `end`
+- **Live Fault Drills (Module 5)**:
+  - `break loopback-bind` — `uvicorn` binds `127.0.0.1` instead of `0.0.0.0`
+  - `break localhost-redis` — `REDIS_URL` points to `localhost` instead of `redis`
+  - `break readonly-data` — `cargo-data` volume mounted `:ro`
+  - `break redis-down` — `harbor-redis` paused on `harbor-net`
+  - `fix` — runs `./scripts/fix.sh` to restore the healthy stack
 
 ---
 

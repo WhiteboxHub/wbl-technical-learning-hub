@@ -84,3 +84,13 @@ By the end of this capstone module, candidates can:
 3. Rebuild and restart with `docker compose up --build -d` (verify `requirements.txt` layer stays `CACHED`!).
 4. Run `docker compose exec api pytest -q` and `./scripts/smoke.sh`.
 5. Confirm previously created container records in `cargo-data` survived the rebuild.
+
+### Quick Command Recap (Module 5)
+```bash
+./scripts/setup.sh                            # Start & verify full stack
+docker compose exec api pytest -q             # Run unit tests inside container
+./scripts/smoke.sh                            # End-to-end API + Redis smoke test
+./scripts/break.sh <fault>                    # Inject fault (loopback-bind|localhost-redis|readonly-data|redis-down)
+docker compose logs --tail 25 api             # Inspect API logs during triage
+./scripts/fix.sh                              # Clear all faults & restore healthy stack
+```

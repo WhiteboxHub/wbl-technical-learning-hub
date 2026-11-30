@@ -8,9 +8,14 @@ description: Interactive onboarding for a candidate's laptop in the Docker ("The
 Get a learner from a fresh laptop to a verified, running Cargo Manifest API stack. Be friendly, concrete, and explain what each step does in one short sentence before running it.
 
 ## Steps
-1. **Check Docker Installation**:
+1. **Check & Auto-Install Docker (if missing)**:
    - Run `docker --version` and `docker compose version`.
-   - If missing, direct them to install Docker Desktop (`https://www.docker.com/products/docker-desktop/`).
+   - If missing, detect the OS and **offer to install Docker automatically** (ask for confirmation before running):
+     - **macOS** (Homebrew): `brew install --cask docker` (then open Docker Desktop: `open -a Docker`)
+     - **Windows** (winget): `winget install -e --id Docker.DockerDesktop`
+     - **Linux** (apt/curl): `curl -fsSL https://get.docker.com | sh` (and `sudo usermod -aG docker $USER`)
+     - If no package manager is available, direct them to `https://www.docker.com/products/docker-desktop/`.
+   - Wait until Docker Desktop / Engine is running (`docker info >/dev/null 2>&1`), then continue.
 2. **Start & Verify the Stack**:
    - Run `./scripts/setup.sh` and explain any exit code (`11` = start Docker Desktop, `12` = port 8000 already in use).
    - Run `docker compose exec api pytest -q` to confirm containerised unit tests pass.

@@ -12,10 +12,37 @@ This Thursday module repo provides hands-on mastery in:
 
 ---
 
+## Start Here (Choose Your Role)
+
+### For Instructors (Teaching a Live Class)
+1. Open **Docker Desktop** and wait until it says **Running**.
+2. Open the `docker/` folder in your AI assistant (Claude Code, Antigravity, Gemini CLI, etc.).
+3. Type **`set up the class`** to verify Docker and start the app stack.
+4. Type **`teach module 1`** (through `5`) to run the lesson beat-by-beat with live demos.
+   - Use `next`, `repeat`, `skip`, `more`, `break <fault>`, `fix`, `status`, or `end` to control pacing.
+   - Read the [Instructor Guide](docs/instructor-guide.md) or [5-Minute Quickstart](docs/class-day-quickstart.md) for details.
+
+### For Students / Candidates (Learning & Practicing)
+1. Open **Docker Desktop** and wait until it says **Running**.
+2. Open the `docker/` folder in your terminal or AI assistant:
+   - **In terminal:** run `./scripts/setup.sh`
+   - **In AI assistant:** type **`set up my environment`**
+3. Learn and practice at your own pace by typing any of these in your AI assistant:
+   - **`learn module 1`** — step-by-step lesson with live demos and check questions
+   - **`help with the exercise`** — guided hands-on lab coach
+   - **`quiz me on module 1`** — one-question-at-a-time concept drill
+   - **`break it`** — live broken-container debugging challenge
+   - **`review my dockerfile`** — feedback on your `Dockerfile` using hints
+   - **`mock interview`** — realistic Docker production interview practice
+   - Read the [Student Guide](docs/student-guide.md) for the plain-English Docker cheat sheet and all commands.
+
+---
+
 ## Quick Navigation & Guides
-- [Class-day quick start](docs/class-day-quickstart.md) — 5-minute pre-flight checklist
+- [Student Guide](docs/student-guide.md) — Plain-English intro, Docker CLI cheat sheet, and hands-on labs
 - [Instructor Guide](docs/instructor-guide.md) — Facilitation, pacing, and teaching with the AI co-pilot
-- [Student Guide](docs/student-guide.md) — Laptop setup, Docker CLI cheatsheet, and hands-on labs
+- [Class-day quick start](docs/class-day-quickstart.md) — 5-minute pre-flight checklist
+- [Agent Prompts](docs/agent-prompts.md) — Copy-paste prompts for Antigravity, Claude Code, and Cursor
 - [Instructor Steps](instructor-steps.md) — Exact vocal beats, commands, and teaching script
 - [Course Table of Contents](docs/course-toc.md) — Full 5-module syllabus
 
@@ -85,8 +112,12 @@ docker/
 │   └── tests/
 │       └── test_main.py               # Pytest suite
 ├── scripts/
-│   └── smoke.sh                       # End-to-end curl smoke check
+│   ├── setup.sh                       # One-command stack startup & health check
+│   ├── smoke.sh                       # End-to-end curl smoke check
+│   ├── break.sh                       # Inject Module 5 faults for debugging practice
+│   └── fix.sh                         # Clear injected faults and restore healthy stack
 ├── docs/
+│   ├── agent-prompts.md               # Copy-paste prompts for Antigravity, Claude Code, Cursor
 │   ├── class-day-quickstart.md        # 5-minute pre-flight checklist
 │   ├── course-toc.md                  # Syllabus & module map
 │   ├── instructor-guide.md            # Facilitation & troubleshooting
@@ -98,8 +129,11 @@ docker/
 │       ├── 03-volumes-and-persistence.md
 │       ├── 04-docker-networking.md
 │       └── 05-containerise-the-python-api-capstone.md
+├── .agent/
+│   └── skills/
+│       └── docker-skill/              # Universal multi-agent skill (Antigravity / Gemini CLI)
 └── .claude/
-    └── skills/                        # Native CLI teaching & coaching skills
+    └── skills/                        # Native Claude Code teaching & coaching skills
         ├── setup-docker-class/
         ├── teach-docker-class/
         ├── practice-docker/

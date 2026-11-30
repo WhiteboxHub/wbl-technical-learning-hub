@@ -114,3 +114,13 @@ By the end of this module, candidates can:
 3. Call `GET /containers` twice, then `GET /stats` to confirm `list_endpoint_hits` increments in Redis.
 4. Exec into `api` (`docker compose exec api sh`) and verify `python -c "import socket; print(socket.gethostbyname('redis'))"` resolves `redis` to an internal bridge IP.
 5. Stop the stack with `docker compose down` (preserving volumes).
+
+### Quick Command Recap (Module 4)
+```bash
+docker network create harbor-net              # Create a user-defined bridge network
+docker network ls                             # List Docker networks
+docker network inspect harbor-net             # Inspect attached containers & IPs
+docker compose up --build -d                  # Build & start multi-container stack
+docker compose ps                             # Check service status & health
+docker compose down                           # Stop & remove containers (keeps volumes)
+```
