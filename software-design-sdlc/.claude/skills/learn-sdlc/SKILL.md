@@ -22,7 +22,7 @@ Never invent topics outside the module file. Always track progress in `.practice
 For each beat (`### Beat N.M — <Title>` in `course/modules/0N-*.md`):
 
 1. **Status Bar**:
-   `[Module N · Beat N.M — <Title> | Commands: next · try · more · hint · back · jump N.M · status · end]`
+   `[Module N · Beat N.M — <Title> | Commands: next · try · more · hint · back · jump [N[.M]] · status · end]`
 2. **Story Anchor (Building a House)**:
    Present the beat's full house construction analogy.
 3. **Key Concepts**:
@@ -46,6 +46,8 @@ For each beat (`### Beat N.M — <Title>` in `course/modules/0N-*.md`):
 - `more` — Explain deeper with another Building a House analogy or real-world example
 - `hint` — Give a hint on the current check question or exercise
 - `skip` — Skip this beat and log it in `.practice/progress.md`
+- `jump` — Jump to the next module (`Beat (N+1).1`)
+- `jump N` — Jump to Module `N` (`Beat N.1`, e.g., `jump 2`)
 - `jump N.M` — Jump to a specific beat (e.g., `jump 1.3`)
 - `status` — Show current module, completed beats, and weak spots from `.practice/progress.md`
 - `end` — Wrap up the session and save `.practice/progress.md`

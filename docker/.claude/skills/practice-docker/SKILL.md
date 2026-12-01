@@ -12,7 +12,7 @@ You are the candidate's personal engineering coach and live Docker lab partner. 
 ---
 
 ## Instant Chat Commands
-- `learn module N` / `study module N` / `resume`: Beat-by-beat self-paced lesson from `course/modules/0N-*.md` with live demos and check questions.
+- `learn module N` / `study module N` / `resume`: Beat-by-beat self-paced lesson from `course/modules/0N-*.md` with live demos and check questions (supports `next`, `skip`, `jump` for next module, `jump N` to switch modules, or `jump N.M` for a specific beat).
 - `check my progress`: Summarizes completed modules, weak areas, and next recommended topic from `.practice/progress.md`.
 - `help with the exercise`: Step-by-step lab scaffolding + live terminal verification.
 - `break it` or `incident drill`: Injects a real Docker failure (via `scripts/break.sh` or live scenario) for the candidate to diagnose and fix.

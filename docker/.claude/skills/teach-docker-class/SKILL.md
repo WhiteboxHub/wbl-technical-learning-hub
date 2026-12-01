@@ -24,7 +24,7 @@ Content lives in `course/modules/0N-*.md` (Modules 1–5). Never invent topics o
 
 ## Running a Beat (One at a Time — Real-Time Live Execution)
 For each beat (`### Beat N.M — title`):
-1. **Live Status Bar**: Print `[Beat N.M — <Title> | Stack: <UP/DOWN> | Commands: next · repeat · skip · more · break <fault> · fix · status · end]`.
+1. **Live Status Bar**: Print `[Beat N.M — <Title> | Stack: <UP/DOWN> | Commands: next · repeat · skip · jump [N[.M]] · more · break <fault> · fix · status · end]`.
 2. **Story Anchor (The Shipping Container)**: Present the shipping container analogy in full.
 3. **Say (Key Talking Points)**: Present all key talking points clearly.
 4. **Live Demo / Command Trace (Real-Time)**:
@@ -38,7 +38,7 @@ For each beat (`### Beat N.M — title`):
 ---
 
 ## Instructor Commands
-- **Pacing**: `next` · `back` · `repeat` (re-run demo) · `skip` (log as skipped) · `more` (extra Shipping Container analogy/example) · `status` (progress & elapsed time) · `take over` (pause while instructor leads) · `jump N.M` · `end`
+- **Pacing**: `next` · `back` · `repeat` (re-run demo) · `skip` (log as skipped) · `more` (extra Shipping Container analogy/example) · `status` (progress & elapsed time) · `take over` (pause while instructor leads) · `jump` (next module `Beat (N+1).1`) · `jump N` (Module N Beat N.1) · `jump N.M` (Beat N.M) · `end`
 - **Live Fault Drills (Module 5)**:
   - `break loopback-bind` — `uvicorn` binds `127.0.0.1` instead of `0.0.0.0`
   - `break localhost-redis` — `REDIS_URL` points to `localhost` instead of `redis`

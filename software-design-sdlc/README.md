@@ -21,21 +21,31 @@ This course provides foundational mastery in:
 
 ---
 
-## Getting Started
+## Start Here (Choose Your Role)
 
-In chat with your AI assistant, type:
-```text
-set up the class
-```
-When verified, type `teach module 1` to begin.
+### For Instructors (Teaching a Live Class)
+1. Open `software-design-sdlc/` in your AI assistant (Claude Code, Antigravity, Gemini CLI, etc.).
+2. Type **`set up the class`** to verify all modules, docs, and skills.
+3. Type **`teach module 1`** (through `5`) to run the lesson beat-by-beat.
+   - Use `next`, `repeat`, `skip`, `jump` (next module), `jump N`, `jump N.M`, `more`, `status`, or `end` to control pacing.
+   - Read the [Instructor Guide](docs/instructor-guide.md) or [Class-Day Quickstart](docs/class-day-quickstart.md) for details.
+
+### For Students / Candidates (Learning & Practicing)
+1. Sign up for free **Atlassian Jira Cloud**: [https://www.atlassian.com/software/jira/free](https://www.atlassian.com/software/jira/free) (no credit card, no local servers needed).
+2. Open `software-design-sdlc/` in your AI assistant and type **`set up my environment`**.
+3. Learn and practice at your own pace by typing any of these:
+   - **`learn module 1`** — step-by-step lesson with *Building a House* analogies and check questions
+   - **`quiz me on module 1`** — one-question-at-a-time concept drill
+   - **`check my user story`** — INVEST & Given-When-Then review using hints
+   - **`help with jira`** — guided walkthrough for the `HOUSE` Scrum project
+   - **`mock interview`** — realistic System Design, SDLC, Agile & Jira interview practice
+   - Read the [Student Guide](docs/student-guide.md) for the plain-English cheat sheet and exercises.
 
 - **Story Anchor**: Building a House
-- **Hands-on Tooling**: Real Atlassian Jira Cloud in Web Browser (No local HTML files or mock dashboards)
-  - Free sign-up: [https://www.atlassian.com/software/jira/free](https://www.atlassian.com/software/jira/free) (Up to 10 users free forever, no credit card required)
+- **Hands-on Tooling**: Real Atlassian Jira Cloud in Web Browser (No local HTML files, Docker, or backend servers required)
   - Project Template: **Scrum** project named `Smart House Construction & Management` (Key: `HOUSE`)
   - Live Dashboard: `https://<your-subdomain>.atlassian.net/jira/dashboards`
-  - Zero-Docker / Zero Local Servers: No local containers or backend servers are required. All hands-on Agile/Scrum execution runs directly in live Atlassian Jira Cloud.
-- **AI Teaching Co-Pilot**: Type `teach module 1` in chat to begin (skills in `.claude/skills/` and `.agents/skills/`)
+- **AI Teaching Co-Pilot**: Skills in `.claude/skills/` and `.agent/skills/`
 
 ---
 

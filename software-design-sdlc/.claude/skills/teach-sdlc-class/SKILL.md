@@ -166,7 +166,9 @@ Type "next" to advance, "repeat" to re-explain, or "more" for extra examples.
 - `more`: Give an additional enterprise case study or house scenario.
 - `status`: Show completed beats, time elapsed, and upcoming topics.
 - `take over`: Pause AI co-pilot while the instructor leads open discussion.
-- `jump N.M`: Jump directly to a specific beat.
+- `jump`: Jump to the next module (`Beat (N+1).1`), logging remaining beats in the current module as skipped.
+- `jump N`: Jump to Module `N`, `Beat N.1` (e.g., `jump 2`).
+- `jump N.M`: Jump directly to a specific beat (e.g., `jump 2.3`).
 - `end`: Wrap up the module, deliver the student exercise, and run the Done-Check.
 
 ---

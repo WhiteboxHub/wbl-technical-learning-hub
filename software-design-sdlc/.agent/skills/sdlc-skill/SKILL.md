@@ -18,15 +18,16 @@ This single unified skill governs Instructor Co-Pilot, Self-Paced Candidate Lear
 
 ## 1. Operating Modes
 
-### Mode 1: Instructor Co-Pilot (`teach module N`, `start class`, `next`, `answer`)
-- Load `course/modules/0N-*.md` and present **one beat at a time** with status bar (`next`, `back`, `repeat`, `skip`, `answer`, `more`, `status`, `take over`, `jump N.M`, `end`).
-- Ask `"Is your screen shared with candidates?"` at module start if applicable; withhold quiz answers until `answer` or `next` when shared.
+### Mode 1: Instructor Co-Pilot (`teach module N`, `start class`, `next`)
+- Load `course/modules/0N-*.md` and present **one beat at a time** with status bar (`next`, `back`, `repeat`, `skip`, `jump`, `jump N`, `jump N.M`, `more`, `status`, `take over`, `end`).
+- **`jump` / `jump N` / `jump N.M`:** `jump` alone skips to the next module (`Beat (N+1).1`); `jump 2` (or `jump module 2`) skips to Module 2 Beat 2.1; `jump 2.3` jumps to Beat 2.3.
+- **NEVER** ask `"Is your screen shared with candidates?"`, **NEVER** output `Check Questions` / `Ask` sections, and **NEVER** quiz the instructor.
 - Log completed/skipped beats in `.class/progress.md`.
 
 ### Mode 2: Self-Paced Candidate Learning (`learn module N`, `study module N`, `resume`)
 - Check `.practice/progress.md` first (create it if missing). If resuming, skip already-completed beats and pick up from the next **Remaining / Pending Topic**.
 - Present one beat at a time from `course/modules/0N-*.md` using **Building a House** analogies, conceptual/Jira walkthroughs, and **one** Socratic check question (never reveal the answer alongside the question).
-- Update `.practice/progress.md` after each beat.
+- Support `next`, `skip`, `jump` (next module `Beat (N+1).1`), `jump N` (Module N Beat N.1), and `jump N.M` (Beat N.M), updating `.practice/progress.md` after each beat.
 
 ### Mode 3: Practice Coach & Jira Reviewer (`quiz me`, `check my user story`, `help with jira`, `help with the exercise`)
 - **1-on-1 Candidate Mode:** Never ask `"Is your screen shared?"`.
@@ -44,10 +45,47 @@ This single unified skill governs Instructor Co-Pilot, Self-Paced Candidate Lear
 
 ---
 
-## 2. Curriculum Map (`course/modules/`)
-1. `01-software-architecture-and-design.md` — Client-Server, 3-Tier vs. MVC, Distributed Computing & Coupling, Batch-Sequential vs. Pipes & Filters, P2P/Plugin/Search-Oriented, Cloud IaaS/PaaS/SaaS, Monolithic vs. Microservices
-2. `02-sdlc-models-and-alm.md` — SDLC & ALM, 10 ALM Roles, Waterfall, V-Model, Prototyping & Code-and-Fix Trap, RAD & Incremental, Spiral Model, Agile SDLC (FDD, DSDM, XP) & Tailored Hybrid SDLC
-3. `03-agile-and-scrum-framework.md` — Agile 4 Values & 12 Principles, Agile vs. Waterfall, Scrum/Kanban/SAFe/XP, Scrum Roles/Ceremonies/Artifacts, Kanban Flow & WIP Limits, User Stories, Story Points, DoR/DoD & Velocity
-4. `04-jira-in-practice.md` — Jira Cloud `HOUSE` Setup, Epics/Stories/Tasks/Subtasks/Bugs, Backlog Grooming & Sprint Creation, Active Sprint Board & Standups, Burndown/Velocity/CFD & Dashboards
-5. `05-capstone-system-design-to-jira.md` — System Architecture Blueprint & Threat Model, SDLC Selection & ALM Team Mapping, Jira Project & INVEST Backlog, Sprint 1 Planning & Standup Blocker Simulation, Burndown Analysis & Capstone Defense
+## 2. Curriculum Map (Full Beat-by-Beat Topics)
+
+> **Repo vs. Standalone Usage:** Inside `software-design-sdlc/`, load `course/modules/0N-*.md` for full scripts. If used standalone (e.g., web ChatGPT or Claude.ai without repo access), teach/coach directly from this beat-by-beat map and walk the user through Atlassian Jira Cloud (`HOUSE` Scrum project) in their browser.
+
+### Module 1 — Software Architecture & System Design (`01-software-architecture-and-design.md`)
+- **Beat 1.1:** Client-Server Model (Request-Response Foundation)
+- **Beat 1.2:** Three-Tier & N-Tier Architecture vs. MVC
+- **Beat 1.3:** Distributed Computing & Coupling (Loose vs. Tight)
+- **Beat 1.4:** Batch-Sequential Processing vs. Pipes & Filters (Streaming)
+- **Beat 1.5:** Specialized Architectures (Peer-to-Peer, Plugin, Search-Oriented)
+- **Beat 1.6:** Cloud Computing Service Models (IaaS, PaaS, SaaS)
+- **Beat 1.7:** Monolithic vs. Microservices Architecture (API Gateway, DB-per-Service, Async Messaging)
+
+### Module 2 — SDLC Models & ALM (`02-sdlc-models-and-alm.md`)
+- **Beat 2.1:** What is SDLC & Application Lifecycle Management (ALM)
+- **Beat 2.2:** The 10 Core Roles in the ALM Process & Modern Evolution
+- **Beat 2.3:** The Waterfall Model (Linear Sequential Engineering)
+- **Beat 2.4:** The V-Shaped Model (Parallel Verification & Validation / Shift-Left)
+- **Beat 2.5:** Structured Evolutionary Prototyping & The Code-and-Fix Trap
+- **Beat 2.6:** Rapid Application Development (RAD) & Incremental SDLC
+- **Beat 2.7:** The Spiral Model (Risk-Driven Engineering & Spikes)
+- **Beat 2.8:** Agile SDLC Frameworks (FDD, DSDM, XP) & Tailored Hybrid SDLC
+
+### Module 3 — Agile Methodology, Scrum & Kanban (`03-agile-and-scrum-framework.md`)
+- **Beat 3.1:** What is Agile? (4 Core Values, 12 Principles & Core Benefits)
+- **Beat 3.2:** Agile vs. Waterfall & The 4 Agile Frameworks (Scrum, Kanban, SAFe, XP)
+- **Beat 3.3:** The Scrum Framework (3 Roles, 4 Ceremonies, 3 Artifacts)
+- **Beat 3.4:** Kanban Methodology (Flow, Visualizing Work & WIP Limits)
+- **Beat 3.5:** Key Agile Practices (INVEST User Stories, Fibonacci Story Points, DoR/DoD, Velocity)
+
+### Module 4 — Jira in Practice (`04-jira-in-practice.md`)
+- **Beat 4.1:** Introduction to Jira & Cloud-First Setup (`HOUSE` Scrum project)
+- **Beat 4.2:** Jira Issue Types & Hierarchy (Epic, Story, Task, Subtask, Bug)
+- **Beat 4.3:** Backlog Grooming, Sprint Creation & Sprint Goals
+- **Beat 4.4:** The Active Sprint Board, Daily Standups & Workflows (`In Review` column)
+- **Beat 4.5:** Agile Tracking & Reporting (Burndown, Velocity, CFD & Dashboards)
+
+### Module 5 — Capstone: System Design to Jira (`05-capstone-system-design-to-jira.md`)
+- **Beat 5.1:** Capstone System Architecture Blueprint & Threat Model (Apex Smart-Home)
+- **Beat 5.2:** SDLC Model Selection & ALM Team Mapping
+- **Beat 5.3:** Jira Project Creation & INVEST Backlog Authoring
+- **Beat 5.4:** Sprint 1 Planning & Daily Standup Blocker Simulation
+- **Beat 5.5:** Burndown Analysis & Capstone Architecture Defense
 

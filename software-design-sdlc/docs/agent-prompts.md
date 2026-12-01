@@ -25,8 +25,14 @@ Activate sdlc-skill in Dynamic Interview Prep Mode. Ask me one realistic System 
 
 ## 2. Claude Code
 
+### Instructor Delivery Mode:
 ```bash
 claude "Use .claude/skills/teach-sdlc-class/SKILL.md and instructor-steps.md. Act as my live teaching co-pilot for Module 1."
+```
+
+### Candidate Self-Paced & Practice Mode:
+```bash
+claude "Use .claude/skills/learn-sdlc/SKILL.md. Check .practice/progress.md and help me learn module 1 step-by-step with Building a House analogies and check questions."
 ```
 
 ---
