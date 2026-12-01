@@ -9,8 +9,8 @@ Story anchor: **The Growing City** (Load balancer = traffic controller, cache = 
 
 | Role | Start File | What It Explains |
 |---|---|---|
-| **Instructors** | [**`INSTRUCTOR-START-HERE.md`**](file:///c:/Users/AI%20ML%20PC%20Ajmeer/Desktop/Course%20Restructure/wbl-technical-learning-hub/System%20Design/INSTRUCTOR-START-HERE.md) | Classroom setup, running live beats with AI co-pilot, managing hidden answer keys, running incident triage demos, and post-class wrap-up. |
-| **Candidates / Learners** | [**`CANDIDATE-START-HERE.md`**](file:///c:/Users/AI%20ML%20PC%20Ajmeer/Desktop/Course%20Restructure/wbl-technical-learning-hub/System%20Design/CANDIDATE-START-HERE.md) | Laptop setup, navigating exercises, 5-step system design template, back-of-the-envelope math cheat sheet, and 2-hour evening AI tutor routine. |
+| **Instructors** | [**`INSTRUCTOR-START-HERE.md`**](file:///c:/Users/AI%20ML%20PC%20Ajmeer/Desktop/Course%20Restructure/wbl-technical-learning-hub/System%20Design/INSTRUCTOR-START-HERE.md) | Classroom setup, running live beats with `teach-system-design-class`, executing live terminal demos, running incident triage demos, and post-class wrap-up. |
+| **Candidates / Learners** | [**`CANDIDATE-START-HERE.md`**](file:///c:/Users/AI%20ML%20PC%20Ajmeer/Desktop/Course%20Restructure/wbl-technical-learning-hub/System%20Design/CANDIDATE-START-HERE.md) | Laptop setup, navigating exercises, 5-step system design template, back-of-the-envelope math cheat sheet, and 2-hour evening AI tutor routine with `practice-system-design`. |
 
 ---
 
@@ -20,32 +20,29 @@ Story anchor: **The Growing City** (Load balancer = traffic controller, cache = 
 System Design/
 ├── INSTRUCTOR-START-HERE.md   # Primary guide for instructors
 ├── CANDIDATE-START-HERE.md    # Primary guide for candidates
+├── candidate-state.md         # Pre-configured candidate progress & mastery tracker
+├── instructor-steps.md        # Step-by-step classroom delivery timeline
 ├── README.md                  # This file
+├── docker-compose*.yml        # Composable Docker deployment manifests (base, scale, nocache)
 │
-├── .agent/skills/             # Universal agent skills (Antigravity, Claude Code, Codex, Cursor)
+├── .agent/skills/             # The Behavioral Engine: 4 Operational Agent Skills
+│   ├── teach-system-design-class/  # In-class instructor co-pilot, beat pacer & demo runner
+│   ├── practice-system-design/     # Post-class student tutor & hint ladder coach
 │   ├── setup-system-design-class/  # Automates Docker, port, and smoke testing
-│   ├── teach-system-design-class/  # In-class beat-by-beat teaching engine
-│   ├── setup-candidate/            # Pre-class candidate workstation verification
-│   └── practice-system-design/     # Post-class student tutor & hint ladder
+│   └── setup-candidate/            # Pre-class candidate workstation verification
 │
-├── prompts/                   # Platform-neutral master prompts (ChatGPT, Gemini, Claude Web, Grok)
-│   ├── tutor-agent.md
-│   ├── practice-agent.md
-│   ├── coding-review-agent.md
-│   ├── quiz-assessment-agent.md
-│   └── candidate-state-template.md # Student memory file template
+├── course/modules/            # The Content: 8 Standardized Hybrid Topic Modules
+│   ├── 01-client-server-and-statelessness.md   # Client-Server Architecture & Statelessness
+│   ├── 02-load-balancing-and-routing.md        # Load Balancing Algorithms & L4 vs L7 Routing
+│   ├── 03-caching-and-staleness.md             # Caching Strategies & Invalidation (Corner Shop)
+│   ├── 04-message-queues-and-async-processing.md # Message Queues, Async Decoupling & DLQs
+│   ├── 05-database-scaling-and-storage.md      # Database Bottlenecks, Replicas & Sharding
+│   ├── 06-monolith-vs-microservices.md         # Monolith vs Microservices & Conway's Law
+│   ├── 07-repeatable-system-design-method.md   # The 5-Step System Design Interview Framework
+│   └── 08-capstone-system-design-studio.md     # Capstone Studio, Chaos Drills & Fault Triage
 │
-├── course/modules/            # 8 complete beat-by-beat lesson scripts
-│   ├── 01-client-server-and-statelessness.md
-│   ├── 02-load-balancing-and-routing.md
-│   ├── 03-caching-and-staleness.md
-│   ├── 04-message-queues-and-async-processing.md
-│   ├── 05-database-scaling-and-storage.md
-│   ├── 06-monolith-vs-microservices.md
-│   ├── 07-repeatable-system-design-method.md
-│   └── 08-capstone-system-design-studio.md
-│
-├── docs/                      # Reference documents & guides
+├── docs/                      # Reference documents, student state template & guides
+│   ├── candidate-state-template.md # Student memory file template
 │   ├── class-day-quickstart.md     # 5-minute pre-class cheat sheet
 │   ├── instructor-guide.md         # Pedagogical guide & story anchors
 │   ├── student-guide.md            # Reference sheets & math formulas
@@ -54,12 +51,11 @@ System Design/
 ├── api/                       # Stateless URL Shortener service (FastAPI)
 ├── worker/                    # Asynchronous Queue Worker (The Depot)
 ├── gateway/                   # Nginx Reverse Proxy & Load Balancer (:8080)
-├── scripts/                   # Automated orchestration & incident injection scripts
-│   ├── setup.sh & smoke.sh         # Stack lifecycle & 10-point assertion test
-│   ├── load-test.sh                # Live concurrency & latency test
-│   ├── break.sh                    # Injects 4 live production failure modes
-│   └── fix.sh                      # Cleans faults and restores healthy baseline
-└── docker-compose*.yml        # Composable Docker deployment manifests
+└── scripts/                   # Automated orchestration & incident injection scripts
+    ├── setup.sh & smoke.sh         # Stack lifecycle & 10-point assertion test
+    ├── load-test.sh                # Live concurrency & latency test
+    ├── break.sh                    # Injects 4 live production failure modes
+    └── fix.sh                      # Cleans faults and restores healthy baseline
 ```
 
 ---

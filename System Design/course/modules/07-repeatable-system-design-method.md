@@ -1,96 +1,63 @@
 # Module 7: The Repeatable 5-Step System Design Method
 
-Story anchor: **The Growing City**. An urban planner does not start by pouring concrete or buying lampposts. They ask: How many people live here? How many cars enter at rush hour? What happens if the river floods? System design is a repeatable methodology, not a guessing game.
+Story Anchor: **The Architectural Blueprint: How a master architect designs a skyscraper before laying a single brick: Requirements, Math, APIs, Data Model, and High-Level Design.**
 
-## Objectives
+---
+
+## 1. Learning Objectives
 By the end of this module, candidates can:
-1. Master the standard **5-step system design framework**:
-   - Step 1: Requirements & Scope (Functional vs Non-Functional)
-   - Step 2: Scale & Capacity Estimation (Back-of-the-envelope math)
-   - Step 3: High-Level Architecture Sketch (Data flow & core components)
-   - Step 4: Bottleneck Identification (Finding where the city jams first)
-   - Step 5: Trade-offs & Deep Dive (Defending decisions and naming their costs)
-2. Perform back-of-the-envelope calculations for QPS, bandwidth, and storage.
-3. Successfully drive a 45-minute technical system design interview.
-
-## Stack Requirements
-- Running stack: None required (Conceptual framework & Whiteboard methodology).
+- Master the industry-standard 5-step framework used in Staff/Principal System Design interviews.
+- Perform real-time back-of-the-envelope calculations (QPS, bandwidth, storage over 5 years).
+- Design clean RESTful and gRPC API contracts and database schemas.
+- Identify single points of failure (SPOF) and proactively propose mitigation levers.
 
 ---
 
-### Beat 7.1 — Step 1: Requirements & Scope
-- **Slides:** Step 1 Template: Functional vs Non-Functional Requirements.
+## 2. Interactive Teaching & Learning Beats
+### Beat 7.1 — The 5-Step System Design Framework
 - **Say:**
-  - Never start drawing boxes immediately in a system design session. That is an instant failure.
-  - **Functional Requirements**: What the system does for the user.
-    - Example (URL Shortener): User enters URL -> gets short code. User visits short code -> redirected to original URL. Custom alias support.
-    - Explicitly state out-of-scope: No user login required in V1, no private links.
-  - **Non-Functional Requirements**: System qualities and constraints.
-    - Availability: 99.9% uptime (3 9s).
-    - Latency: Redirection must be under 20ms.
-    - Read-to-write ratio: Highly read-heavy (100:1).
-- **Demo (run: instructor):**
-  - Live whiteboard demonstration: writing out the 3 functional and 3 non-functional requirements for the URL Shortener.
-- **Ask:**
-  - Q: Why is defining out-of-scope features as important as defining in-scope features?
-  - A: It prevents scope creep and keeps the design focused on core architectural challenges within the available time.
-- **Done when:** Candidates write 3 functional and 3 non-functional requirements before touching architecture.
+  - **Step 1: Scoping & Requirements (5 min):** Functional (what it does) vs Non-Functional (availability, latency, consistency, read-to-write ratio).
+  - **Step 2: Back-of-the-Envelope Calculations (5 min):**
+    - Daily Active Users (DAU) -> Read/Write QPS -> Storage per year -> Network Bandwidth.
+    - Rule of thumb: 1 day ≈ 100,000 seconds (86,400).
+    - 10M DAU with 10 reads/day = 100M reads/day ≈ 1,000 Read QPS.
+  - **Step 3: API Design & Data Model (10 min):** Endpoints (`POST /api/shorten`, `GET /r/{code}`), schema fields, primary keys.
+  - **Step 4: High-Level Architecture Diagram (15 min):** Drawing the boxes: Client -> CDN -> Load Balancer -> App Nodes -> Cache -> DB + Queue.
+  - **Step 5: Deep Dive & Bottleneck Triage (10 min):** Handling scale, SPOFs, partitioning, rate limiting.
 
 ---
 
-### Beat 7.2 — Step 2: Back-of-the-Envelope Estimation
-- **Slides:** Math Cheat Sheet: Seconds in a day (~100,000), powers of 2 (2^10=1KB, 2^20=1MB, 2^30=1GB), QPS conversion.
-- **Say:**
-  - Math numbers to memorize: **86,400 seconds in a day ≈ 100,000 seconds**.
-  - **Traffic Estimation (QPS - Queries Per Second)**:
-    - 10 million write requests per month = 10,000,000 / (30 * 100,000) = ~3.3 writes/second.
-    - If read ratio is 100:1 -> Read QPS = 3.3 * 100 ≈ 330 reads/second. Peak QPS (2x-5x) = ~1,500 reads/second.
-  - **Storage Estimation**:
-    - Each record: `short_code` (7 bytes) + `original_url` (500 bytes) + `timestamp` (8 bytes) ≈ 500 bytes.
-    - 10M records/month * 500 bytes = 5 GB/month -> 60 GB/year -> 300 GB over 5 years.
-    - Realization: 300 GB fits comfortably on a single modern SSD! We do NOT need distributed NoSQL sharding for storage volume alone.
-- **Demo (run: agent):**
-  - Walk through how back-of-the-envelope calculations dictate whether you actually need complex distributed systems.
-- **Ask:**
-  - Q: How many seconds are in a day, and why do engineers round it to 100,000 in design calculations?
-  - A: 86,400 seconds. Rounding to 100,000 enables instant mental arithmetic and provides a built-in safety margin for peak loads.
-- **Done when:** Candidates calculate QPS, storage/year, and bandwidth from raw user counts.
+## 3. Command Execution Locations Matrix
+
+| Command | Execution Location | Exact Purpose & Internal Mechanics |
+|---|---|---|
+| `python3 -c 'print(10_000_000 * 10 / 86400)'` | **Local Terminal** | Calculates instantaneous queries per second (QPS) based on 10M daily active users. |
+| `python3 -c 'print(1_000_000 * 500 * 365 / 1e9)'` | **Local Terminal** | Calculates yearly storage growth in Gigabytes for 1M daily writes at 500 bytes per record. |
 
 ---
 
-### Beat 7.3 — Steps 3, 4, 5: Sketch, Bottlenecks, and Trade-Offs
-- **Slides:** Complete Architecture Blueprint: DNS -> CDN/LB -> App Cluster -> Cache -> Primary/Replica DB -> Async Queue -> Analytics.
-- **Say:**
-  - **Step 3: Sketch**: Connect Client -> Load Balancer -> App Servers -> Cache -> Database. Trace the write path and read path.
-  - **Step 4: Bottlenecks**: Ask yourself: "Where will my city jam first?"
-    - Is it database read throughput? (Add Redis cache).
-    - Is it database write spikes? (Add message queue buffer).
-    - Is it single point of failure? (Add standby replica and redundant load balancers).
-  - **Step 5: Trade-offs**: Name the price of every lever out loud.
-    - "I added Redis to reduce read latency to 2ms, but the trade-off is cache staleness and memory cost."
-    - "I used asynchronous queues for analytics, accepting eventual consistency instead of real-time accuracy."
-- **Demo (run: instructor):**
-  - Complete the full 5-step diagram on the whiteboard, walking through the trade-off debate.
-- **Ask:**
-  - Q: What separates a junior engineer from a senior engineer during a system design review?
-  - A: A junior engineer names components; a senior engineer identifies bottlenecks and defends the trade-offs of each choice.
-- **Done when:** Candidates can walk through the 5 steps without hesitation.
+## 4. Common Errors & Troubleshooting Procedures
+
+| Symptom / Error Message | Root Cause | Remediation Procedure |
+|---|---|---|
+| `Interview candidate jumps straight to drawing boxes` | Skipping requirements clarification leads to building the wrong system. | Always enforce Step 1: Clarify functional and non-functional bounds before drawing a single box. |
+| `Math paralysis during estimation` | Trying to use exact numbers (86,400) instead of engineer approximations (100,000). | Round aggressively: 86,400 -> 10^5 seconds. 1 KB -> 10^3 bytes. 1 TB -> 10^12 bytes. |
 
 ---
 
-## Exercise (~25 min)
-1. Pick a scenario: **Design a Photo-Sharing Service (1M daily active users, 1 photo upload/day, 20 photo views/day)**.
-2. Apply the 5 steps on paper or digital whiteboard:
-   - Calculate Upload QPS and View QPS.
-   - Calculate Image Storage per year (assuming 2MB per photo).
-   - Draw the diagram with Blob Storage (S3), Metadata DB, Cache, and CDN.
-   - Name 3 bottlenecks and defend 1 major trade-off.
+## 5. Instructor Knowledge-Check Questions & Answers
 
-## Done-Check
-- [ ] Memorized the 5-step framework in order.
-- [ ] Can estimate QPS and storage requirements using back-of-the-envelope math.
-- [ ] Understands the role of CDN and object storage for binary media.
-- [ ] Completed the 1M-user photo-sharing design draft.
+### Question 1
+**Q: If a service handles 500 million writes per day, what is its average write QPS?**
+- **Answer:** 500,000,000 / 100,000 = ~5,000 Write QPS (or 5,787 exact QPS using 86,400).
 
-## Clean-Up
-None.
+### Question 2
+**Q: What is the peak QPS estimation formula commonly used in industry?**
+- **Answer:** Peak QPS is typically estimated as 2x to 5x of average QPS.
+
+---
+
+## 6. Exit Check & Done Checklist
+- [ ] Candidates can explain the core architectural trade-offs in plain words.
+- [ ] Live terminal demonstrations executed and verified.
+- [ ] Hands-on exercises and calculations completed.

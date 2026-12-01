@@ -12,25 +12,28 @@ Whether you are using **Antigravity, Claude Code, OpenAI Codex, Cursor**, or ter
 System Design/
 ├── INSTRUCTOR-START-HERE.md   # ← You are here: Master instructor manual
 ├── CANDIDATE-START-HERE.md    # Candidate orientation manual
+├── candidate-state.md         # Candidate progress & mastery tracker
+├── instructor-steps.md        # Chronological classroom delivery timeline
 ├── README.md                  # Stack overview and quick-start summary
 │
-├── .agent/skills/             # AI Co-pilot skills (compatible with ALL coding agents)
+├── .agent/skills/             # AI Co-pilot skills (The Behavioral Engine)
+│   ├── teach-system-design-class/  # In-class beat-by-beat teaching engine & demo runner
+│   ├── practice-system-design/     # Post-class student tutor & hint ladder coach
 │   ├── setup-system-design-class/  # Automates Docker, port, and smoke testing
-│   ├── teach-system-design-class/  # In-class beat-by-beat teaching engine
-│   ├── setup-candidate/            # Pre-class candidate workstation verification
-│   └── practice-system-design/     # Post-class student tutor & hint ladder
+│   └── setup-candidate/            # Pre-class candidate workstation verification
 │
-├── course/modules/            # 8 complete beat-by-beat lesson scripts
-│   ├── 01-client-server-and-statelessness.md
-│   ├── 02-load-balancing-and-routing.md
-│   ├── 03-caching-and-staleness.md
-│   ├── 04-message-queues-and-async-processing.md
-│   ├── 05-database-scaling-and-storage.md
-│   ├── 06-monolith-vs-microservices.md
-│   ├── 07-repeatable-system-design-method.md
-│   └── 08-capstone-system-design-studio.md
+├── course/modules/            # 8 complete standardized hybrid lesson modules
+│   ├── 01-client-server-and-statelessness.md   # Client-Server Architecture & Statelessness
+│   ├── 02-load-balancing-and-routing.md        # Load Balancing Algorithms & L4 vs L7 Routing
+│   ├── 03-caching-and-staleness.md             # Caching Strategies & Invalidation (Corner Shop)
+│   ├── 04-message-queues-and-async-processing.md # Message Queues, Async Decoupling & DLQs
+│   ├── 05-database-scaling-and-storage.md      # Database Bottlenecks, Replicas & Sharding
+│   ├── 06-monolith-vs-microservices.md         # Monolith vs Microservices & Conway's Law
+│   ├── 07-repeatable-system-design-method.md   # The 5-Step System Design Interview Framework
+│   └── 08-capstone-system-design-studio.md     # Capstone Studio, Chaos Drills & Fault Triage
 │
 ├── docs/                      # Reference documents & guides
+│   ├── candidate-state-template.md # Student memory file template
 │   ├── class-day-quickstart.md     # 5-minute pre-class cheat sheet
 │   ├── instructor-guide.md         # Full pedagogical details & story anchors
 │   ├── student-guide.md            # Student manual, math formulas & design template
@@ -39,12 +42,11 @@ System Design/
 ├── api/                       # Stateless URL Shortener service (FastAPI)
 ├── worker/                    # Asynchronous Queue Worker (The Depot)
 ├── gateway/                   # Nginx Reverse Proxy & Load Balancer (:8080)
-├── scripts/                   # Automated orchestration & incident injection scripts
-│   ├── setup.sh & smoke.sh         # Stack lifecycle & 10-point assertion test
-│   ├── load-test.sh                # Live concurrency & latency test
-│   ├── break.sh                    # Injects 4 live production failure modes
-│   └── fix.sh                      # Cleans faults and restores healthy baseline
-└── prompts/                   # Universal platform-neutral prompts (for ChatGPT, Gemini, etc.)
+└── scripts/                   # Automated orchestration & incident injection scripts
+    ├── setup.sh & smoke.sh         # Stack lifecycle & 10-point assertion test
+    ├── load-test.sh                # Live concurrency & latency test
+    ├── break.sh                    # Injects 4 live production failure modes
+    └── fix.sh                      # Cleans faults and restores healthy baseline
 ```
 
 ---
@@ -62,7 +64,6 @@ In your coding agent, open this folder:
 ```bash
 wbl-technical-learning-hub/System Design
 ```
-*Note: Always open this specific folder so `.agent/skills/` are loaded at session start.*
 
 ### Step 2: Set Up the Environment
 In your agent chat, type:
@@ -80,9 +81,7 @@ In your agent chat, type:
 
 The agent executes `teach-system-design-class`:
 1. Displays the module overview, time estimate, and key live demos.
-2. Asks: **"Is your screen shared with candidates?"**
-   - **Important**: If screen sharing is on, the agent **strictly hides all answers** until you ask for them, preventing answer leaks.
-3. Walks the module **beat by beat**.
+2. Walks the module **step by step** through each beat.
 
 ---
 
@@ -94,11 +93,15 @@ During class, the instructor talks to the room and draws on the board. The AI co
 |---|---|
 | `next` | Moves to the next beat (gives talking points, slide cue, demo) |
 | `back` | Steps back to the previous beat |
+| `live demonstration` / `demo` | Executes the active beat's live demonstration immediately in the terminal |
 | `repeat` | Re-executes the live demo commands |
-| `answer` / `answer 1` | Reveals the hidden answer to the question asked |
+| `answer` / `answer [n]` | Reveals the answer to the question asked |
+| `troubleshoot [error]` | Pulls instant root-cause analysis from the module's Common Errors table |
 | `take over` | Pauses agent execution while you sketch or lecture manually |
 | `status` | Reports elapsed time, beats completed, and beats remaining |
-| `jump 3.2` | Jumps directly to beat 3.2 |
+| `break [fault]` | Runs `scripts/break.sh [fault]` (`redis-down`, `db-bottleneck`, `rate-limit`, `queue-backlog`) |
+| `fix` | Runs `scripts/fix.sh` to restore a clean environment |
+| `load-test [url] [n]` | Runs `scripts/load-test.sh` to test concurrency and latency under load |
 | `end` | Wraps up the module, hands over the candidate exercise, and runs the exit check |
 
 ---

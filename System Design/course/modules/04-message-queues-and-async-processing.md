@@ -1,94 +1,76 @@
 # Module 4: Message Queues and Asynchronous Decoupling
 
-Story anchor: **The Growing City**. During the holiday rush, thousands of residents show up at the postal counter at 9:00 AM. The clerk cannot process 5,000 parcels in an hour. Instead of locking the door, the clerk places orders in a **delivery depot queue**. Customers get a claim ticket (202 Accepted) and leave; depot workers process the parcels steadily in the background.
+Story Anchor: **The Growing City: The post office counter is flooded with thousands of parcels. Rather than making every customer stand in line while clerks drive parcels across the state, the counter accepts the parcel, issues a tracking receipt (HTTP 202 Accepted), drops it in a sorting depot (Queue), and background vans process it.**
 
-## Objectives
+---
+
+## 1. Learning Objectives
 By the end of this module, candidates can:
-1. Distinguish synchronous (blocking) from asynchronous (non-blocking) processing.
-2. Explain how message queues provide **peak shaving** (buffering traffic bursts).
-3. Understand the Producer-Consumer pattern and worker pool scaling.
-4. Explain message delivery semantics (At-least-once, At-most-once) and the necessity of idempotent consumers.
-
-## Stack Requirements
-- Running stack: `scripts/setup.sh`
-- Redis `:6379`, Worker service, API `:8000`.
+- Explain synchronous request-response bottlenecks vs. asynchronous queue processing.
+- Define Producer, Consumer, Queue, Broker, and Dead Letter Queue (DLQ).
+- Differentiate Point-to-Point queues (RabbitMQ/SQS) from Event Streaming (Kafka).
+- Trace HTTP 202 Accepted patterns for long-running batch operations.
 
 ---
 
-### Beat 4.1 — Synchronous Bottlenecks vs. Asynchronous Decoupling
-- **Slides:** Diagram: Synchronous RPC (Client waits) vs Asynchronous Queue (Client unblocked).
+## 2. Interactive Teaching & Learning Beats
+### Beat 4.1 — The Sorting Depot: Synchronous vs Asynchronous
+- **Slides:** Diagram: Synchronous Blocking Call vs Asynchronous Message Queue.
 - **Say:**
-  - In a synchronous system, the client waits until every database write, third-party API call, and email notification completes before receiving an HTTP response.
-  - If any downstream component is slow or down, the user request times out or crashes.
-  - In an asynchronous system, the API validates the input, enqueues a job, and returns an immediate response (`202 Accepted`).
-  - Workers consume the queue at their own sustainable pace.
+  - In a synchronous call, the client waits on an open TCP socket while the server does work (e.g. video encoding, credit card billing, email delivery). If any step is slow, the client times out.
+  - In an asynchronous queue pattern:
+    1. Producer accepts request in 5ms, validates payload.
+    2. Writes job message to Queue.
+    3. Returns **HTTP 202 Accepted** with a job ID.
+    4. Worker consumer processes message in the background.
 - **Demo (run: agent):**
   ```bash
-  # Send an asynchronous shorten request
-  curl -i -X POST http://localhost:8080/api/shorten \
-    -H "Content-Type: application/json" \
-    -d '{"url":"https://github.com","custom_code":"gh-async","async_queue":true}'
+  # Send asynchronous shorten request
+  curl -i -X POST http://localhost:8080/api/shorten     -H "Content-Type: application/json"     -d '{"url": "https://whiteboxlearning.com/async-job", "custom_code": "queue-demo", "async_queue": true}'
   ```
-  - **Point out:** The HTTP status code `202 Accepted` and `"queued": true`. The client is unblocked in milliseconds.
+  **Point out:** The immediate HTTP 202 Accepted response. The heavy write work is decoupled into the Redis queue.
 - **Ask:**
-  - Q: Why is synchronous processing dangerous for operations like sending emails or generating PDF reports?
-  - A: It ties up web server threads waiting for slow external services; if the service hangs, client requests pile up and exhaust server connections.
-- **Done when:** Candidates can explain synchronous blocking vs asynchronous buffering.
+  - Q: Why should an e-commerce checkout never generate invoice PDFs synchronously in the web request thread?
+  - A: PDF generation takes 2-5 seconds and consumes heavy CPU. If 1,000 customers check out simultaneously, all web worker threads will lock up and crash the site.
+- **Done when:** Candidates can explain why long tasks must return HTTP 202.
 
 ---
 
-### Beat 4.2 — Peak Shaving & Backpressure
-- **Slides:** Graph: Traffic Spike vs Constant Worker Consumption Rate.
-- **Say:**
-  - **Peak Shaving (Load Leveling)**:
-    - Flash sale: 10,000 orders/minute arrive for 5 minutes.
-    - Database can only safely process 1,000 orders/minute.
-    - Without a queue: DB locks up, crashes, drops connections.
-    - With a queue: 50,000 orders sit safely in the queue; workers drain them at 1,000/min over 50 minutes.
-  - **Backpressure**: The queue acts as a shock absorber. When the backlog grows, we can scale up worker containers independently without changing the API tier.
-- **Demo (run: agent):**
-  ```bash
-  # Inspect Redis queue lengths
-  docker compose exec -T redis redis-cli LLEN "analytics:queue"
-  docker compose exec -T redis redis-cli LLEN "shorten:queue"
-  ```
-  - **Point out:** The queue length metrics in Redis. As traffic arrives, the queue absorbs spikes without dropping data.
-- **Ask:**
-  - Q: What happens to user latency during peak shaving?
-  - A: The initial request is fast (`202 Accepted`), but the eventual completion of the background task takes longer until workers drain the queue.
-- **Done when:** Candidates explain how queues prevent database collapse during flash traffic spikes.
+## 3. Command Execution Locations Matrix
+
+| Command | Execution Location | Exact Purpose & Internal Mechanics |
+|---|---|---|
+| `curl -i -X POST http://localhost:8080/api/shorten ... async_queue=true` | **Gateway (:8080)** | Dispatches an asynchronous job to the message broker, receiving an immediate HTTP 202 response. |
+| `docker compose logs -f worker` | **Local Terminal** | Streams live background consumer worker execution and queue consumption. |
 
 ---
 
-### Beat 4.3 — Idempotency and Consumer Failure
-- **Slides:** Diagram: Producer -> Queue -> Worker -> Crash -> Retry.
-- **Say:**
-  - In distributed systems, networks fail. Workers crash halfway through processing an order.
-  - Most queues offer **At-Least-Once Delivery**: A message may be delivered more than once if an acknowledgment is lost.
-  - Therefore, workers **must be idempotent**: Processing the same message twice must have the same outcome as processing it once (e.g., using unique transaction IDs).
-- **Demo (run: agent):**
-  ```bash
-  # View worker logs processing analytics and shorten events
-  docker compose logs worker --tail=10
-  ```
-  - **Point out:** The worker polling Redis, pulling tasks, and updating the database with idempotent upsert queries.
-- **Ask:**
-  - Q: If a message is delivered twice to a payment worker, what prevents double charging?
-  - A: Idempotency keys/checks: The worker checks if the transaction ID was already settled before charging again.
-- **Done when:** Candidates define at-least-once delivery and explain why consumers must be idempotent.
+## 4. Common Errors & Troubleshooting Procedures
+
+| Symptom / Error Message | Root Cause | Remediation Procedure |
+|---|---|---|
+| `Queue backlog growing infinitely` | Worker consumers are paused, crashed, or processing slower than incoming producer message rate. | Check worker logs using `docker compose logs worker` or scale consumer replicas. |
+| `Poison pill message crashes worker repeatedly` | A malformed message triggers an unhandled exception in consumer code. | Configure a Dead Letter Queue (DLQ) with a max retry count of 3 to quarantine bad payloads. |
 
 ---
 
-## Exercise (~15 min)
-1. Trigger 20 click events by querying `http://localhost:8080/r/wbl`.
-2. Inspect the analytics queue and database stats: `curl -s http://localhost:8080/api/stats/wbl`
-3. Notice that click count increments asynchronously via the worker without adding latency to the redirect.
+## 5. Instructor Knowledge-Check Questions & Answers
 
-## Done-Check
-- [ ] Understands the difference between synchronous blocking and asynchronous queues.
-- [ ] Can draw and explain the producer-consumer pattern.
-- [ ] Can define peak shaving and why shock absorbers protect databases.
-- [ ] Explains at-least-once delivery and consumer idempotency.
+### Question 1
+**Q: What is the role of a Dead Letter Queue (DLQ)?**
+- **Answer:** A DLQ stores messages that failed processing multiple times (due to crashes or malformed payloads) so they don't block the main queue or crash worker loops infinitely.
 
-## Clean-Up
-`scripts/fix.sh`
+### Question 2
+**Q: What is the difference between RabbitMQ and Apache Kafka?**
+- **Answer:** RabbitMQ is a traditional message broker (smart broker, dumb consumer) where messages are deleted once acknowledged. Kafka is an immutable distributed append-only log (dumb broker, smart consumer) where messages are retained on disk and can be replayed by multiple consumer groups.
+
+### Question 3
+**Q: What does the HTTP 202 Accepted status code signify?**
+- **Answer:** It indicates that the server has accepted the request for processing, but processing has not yet been completed.
+
+---
+
+## 6. Exit Check & Done Checklist
+- [ ] Candidates can explain the core architectural trade-offs in plain words.
+- [ ] Live terminal demonstrations executed and verified.
+- [ ] Hands-on exercises and calculations completed.

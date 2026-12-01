@@ -5,7 +5,7 @@
 ## 1. 10 Minutes Before Class
 - [ ] Docker Desktop is running.
 - [ ] Open terminal in `wbl-technical-learning-hub/System Design`.
-- [ ] Start new session in your agent tool so `.claude/skills/` load.
+- [ ] Start new session in your agent tool so `.agent/skills/` load.
 - [ ] Run: `scripts/setup.sh` (or prompt: `"set up the class"`).
 - [ ] Verify smoke test output displays 10 `OK` checks.
 
@@ -15,7 +15,7 @@
   - Road (Network)
   - Market Hall (Monolith App)
   - Central Ledger (Database)
-- [ ] Decide on screen-sharing mode (agent hides answers by default).
+- [ ] Verify `candidate-state.md` is active in the repository root.
 
 ## 3. Class Start
 1. Type: `teach module 1`

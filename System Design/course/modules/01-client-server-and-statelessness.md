@@ -1,20 +1,19 @@
 # Module 1: Client-Server Architecture, Scaling & Statelessness
 
-Story anchor: **The Growing City**. A village has one small road connecting homes to the central market. As the population swells, the single road and market counter jam.
-
-## Objectives
-By the end of this module, candidates can:
-1. Draw a client-server architecture and trace one request across client, network, application tier, and storage.
-2. Differentiate vertical scaling (scale-up) from horizontal scaling (scale-out) with honest hardware limits.
-3. Explain why **statelessness** in the application tier is the non-negotiable prerequisite for horizontal scaling.
-4. Demonstrate how state externalization (to database or cache) enables seamless instance replication.
-
-## Stack Requirements
-- Running stack: `scripts/setup.sh`
-- Port 8000 (direct app) and 8080 (gateway).
+Story Anchor: **The Growing City: A village has one small road connecting homes to the central market. As the population swells, the single road and market counter jam.**
 
 ---
 
+## 1. Learning Objectives
+By the end of this module, candidates can:
+- Draw a client-server architecture and trace one request across client, network, application tier, and storage.
+- Differentiate vertical scaling (scale-up) from horizontal scaling (scale-out) with honest hardware limits.
+- Explain why statelessness in the application tier is the non-negotiable prerequisite for horizontal scaling.
+- Demonstrate how state externalization (to database or cache) enables seamless instance replication.
+
+---
+
+## 2. Interactive Teaching & Learning Beats
 ### Beat 1.1 — The Client-Server Model & Request Journey
 - **Slides:** Whiteboard / Diagram 1 (Client, DNS, Reverse Proxy, App Server, Database).
 - **Say:**
@@ -26,7 +25,7 @@ By the end of this module, candidates can:
   ```bash
   curl -v http://localhost:8000/r/wbl
   ```
-  - **Point out:** The connection to `127.0.0.1:8000`, the HTTP request headers, and the HTTP 302 redirect response with the `Location` header.
+  **Point out:** The connection to `127.0.0.1:8000`, the HTTP request headers, and the HTTP 302 redirect response with the `Location` header.
 - **Ask:**
   - Q: Where does the physical boundary lie between the client and the server?
   - A: The network. Everything outside your machine is untrusted, subject to latency, and can drop packets.
@@ -47,7 +46,7 @@ By the end of this module, candidates can:
   ```bash
   curl -s http://localhost:8000/health | grep instance_id
   ```
-  - **Point out:** The single node identity (`standalone-instance`). If this process dies, all incoming traffic fails.
+  **Point out:** The single node identity (`standalone-instance`). If this process dies, all incoming traffic fails.
 - **Ask:**
   - Q: Why can't we simply scale vertically forever?
   - A: Physical hardware limits, exponential pricing at top specs, and vertical scaling still leaves a single point of failure.
@@ -71,7 +70,7 @@ By the end of this module, candidates can:
   curl -sI http://localhost:8080/health | grep X-Handled-By
   curl -sI http://localhost:8080/health | grep X-Handled-By
   ```
-  - **Point out:** Each request lands on a different replica (`replica-node-1`, `replica-node-2`, `replica-node-3`), yet returns identical responses because state is shared in the DB/Redis volume.
+  **Point out:** Each request lands on a different replica (`replica-node-1`, `replica-node-2`, `replica-node-3`), yet returns identical responses because state is shared in the DB/Redis volume.
 - **Ask:**
   - Q: What breaks horizontal scaling immediately if an engineer isn't careful?
   - A: Storing state (session variables, uploaded files, local in-memory caches) inside the application instance memory.
@@ -79,17 +78,42 @@ By the end of this module, candidates can:
 
 ---
 
-## Exercise (~15 min)
-1. Query the health endpoint across the scaled cluster 10 times:
-   `for i in {1..10}; do curl -sI http://localhost:8080/health | grep X-Handled-By; done`
-2. Identify how many unique instance IDs responded.
-3. Write a 3-sentence justification answering: "Why would storing user session tokens in local memory fail in this architecture?"
+## 3. Command Execution Locations Matrix
 
-## Done-Check
-- [ ] Can draw client, load balancer, multiple app nodes, and database.
-- [ ] Can explain vertical vs horizontal scaling trade-offs.
-- [ ] Can define statelessness in plain technical terms.
-- [ ] Verified live request distribution across container instances.
+| Command | Execution Location | Exact Purpose & Internal Mechanics |
+|---|---|---|
+| `curl -v http://localhost:8000/r/wbl` | **Direct App (:8000)** | Inspects raw HTTP request, headers, and 302 redirect location from backend node. |
+| `docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d` | **Local Terminal** | Spins up 3 stateless application replicas behind Nginx load balancer. |
+| `curl -sI http://localhost:8080/health | grep X-Handled-By` | **Gateway (:8080)** | Verifies round-robin load distribution across independent stateless worker containers. |
 
-## Clean-Up
-`scripts/fix.sh`
+---
+
+## 4. Common Errors & Troubleshooting Procedures
+
+| Symptom / Error Message | Root Cause | Remediation Procedure |
+|---|---|---|
+| `Connection refused on :8000 or :8080` | Docker compose stack is not running or ports are bound by another app. | Run `docker ps` to verify container status or run `./scripts/setup.sh` to restart. |
+| `Session lost on subsequent requests` | Application node holds state in local in-memory variables instead of Redis/Postgres. | Externalize sessions to Redis or JWT stateless bearer tokens. |
+
+---
+
+## 5. Instructor Knowledge-Check Questions & Answers
+
+### Question 1
+**Q: What is the primary difference between vertical scaling and horizontal scaling?**
+- **Answer:** Vertical scaling adds more CPU/RAM to a single machine (bounded by physical hardware limits and single point of failure). Horizontal scaling adds more independent server instances behind a load balancer.
+
+### Question 2
+**Q: Why is statelessness mandatory for horizontal scaling?**
+- **Answer:** If servers store private client session state in local memory, subsequent requests routed to other instances will fail. Statelessness ensures any server can handle any request identically.
+
+### Question 3
+**Q: Where should application state be stored in a modern distributed system?**
+- **Answer:** In shared persistence stores designed for scale: relational databases (PostgreSQL/MySQL), distributed caches (Redis/Memcached), or object storage (Amazon S3).
+
+---
+
+## 6. Exit Check & Done Checklist
+- [ ] Candidates can explain the core architectural trade-offs in plain words.
+- [ ] Live terminal demonstrations executed and verified.
+- [ ] Hands-on exercises and calculations completed.

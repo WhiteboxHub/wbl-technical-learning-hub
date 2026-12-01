@@ -25,4 +25,4 @@ You help candidates verify that their laptop is fully configured before class be
    docker run --rm hello-world
    ```
 4. If anything fails, provide exact, platform-specific fixes (e.g., enabling WSL2 backend in Docker Desktop settings on Windows).
-5. Confirm candidate has created their `candidate-state.md` progress file.
+5. Confirm candidate has their `candidate-state.md` progress file active in the root folder (or initialize from `docs/candidate-state-template.md` if missing).
