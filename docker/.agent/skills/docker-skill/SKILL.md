@@ -43,16 +43,52 @@ Activate the matching mode based on user intent:
 - Ask 1 question at a time, wait for the candidate's answer, and coach with **Strong Signal / Competent / Shallow / Red Flag**, what the interviewer is testing, common mistakes, and a production-grade model answer.
 
 ### Mode 5: Setup & Health Verification (`set up the class`, `set up my environment`)
-- Verify Docker + Compose v2 (`docker --version`, `docker compose version`). If missing, detect OS and offer to auto-install (ask confirmation first): macOS `brew install --cask docker`, Windows `winget install -e --id Docker.DockerDesktop`, Linux `curl -fsSL https://get.docker.com | sh`, or fallback to `https://www.docker.com/products/docker-desktop/`.
-- Verify modules `01`–`05`, `api/Dockerfile`, `api/app/` (`main.py`, `database.py`, `schemas.py`), `docker-compose.yml`, and `scripts/*.sh`.
-- Run `./scripts/setup.sh` and `docker compose exec api pytest -q`, then report readiness (`STATUS: READY TO TEACH` or candidate next steps).
+- **With terminal access** (Claude Code, Antigravity, Gemini CLI, Cursor):
+  - Verify Docker + Compose v2 (`docker --version`, `docker compose version`). If missing, detect OS and offer to auto-install (ask confirmation first): macOS `brew install --cask docker`, Windows `winget install -e --id Docker.DockerDesktop`, Linux `curl -fsSL https://get.docker.com | sh`, or fallback to `https://www.docker.com/products/docker-desktop/`.
+  - Verify modules `01`–`05`, `api/Dockerfile`, `api/app/` (`main.py`, `database.py`, `schemas.py`), `docker-compose.yml`, and `scripts/*.sh`.
+  - Run `./scripts/setup.sh` and `docker compose exec api pytest -q`, then report readiness (`STATUS: READY TO TEACH` or candidate next steps).
+- **Without terminal access** (web ChatGPT / Claude.ai):
+  - Explain that web chat cannot run commands on their laptop, ask for their OS (macOS / Windows / Linux), give them the exact install command (`brew install --cask docker`, `winget install -e --id Docker.DockerDesktop`, or `curl -fsSL https://get.docker.com | sh`) + `./scripts/setup.sh`, and ask them to paste back the output or any error.
 
 ---
 
-## 2. Curriculum Map (`course/modules/`)
-1. `01-images-and-containers.md` — VMs vs. Containers, layers, lifecycle CLI, `-p` port mapping
-2. `02-dockerfile-and-image-builds.md` — `Dockerfile`, layer caching (`requirements.txt` first), `.dockerignore`, `USER harbor`
-3. `03-volumes-and-persistence.md` — Ephemeral layer, Named Volumes (`cargo-data:/data`), Bind Mounts, `down` vs `down -v`
-4. `04-docker-networking.md` — `bridge`/`host`/`none`, `harbor-net` Container DNS (`redis:6379`), `docker-compose.yml`
-5. `05-containerise-the-python-api-capstone.md` — End-to-end `pytest` + `smoke.sh`, 4-fault incident triage, API extension
+## 2. Curriculum Map (Full Beat-by-Beat Topics & Commands)
+
+> **Repo vs. Standalone Usage:** Inside the `docker/` repository, load `course/modules/0N-*.md` for full scripts and execute commands live. If used standalone (e.g., ChatGPT or Claude.ai web without repo access), teach/coach directly from this beat-by-beat map and give the user the commands to run in their terminal.
+
+### Module 1 — Images, Containers & The Shipping Container Revolution (20 min, `01-images-and-containers.md`)
+- **Beat 1.1 — How Docker Works:** CLI (`docker`) $\rightarrow$ Daemon (`dockerd`) $\rightarrow$ `containerd`/`runc` $\rightarrow$ Registry; Docker Desktop Linux VM on macOS/Windows. Commands: `docker --version`, `docker compose version`, `docker info`.
+- **Beat 1.2 — Why Containers?:** Break-bulk chaos ("works on my machine") vs. Shipping Container; VMs (full Guest OS) vs. Containers (shared kernel, namespaces, cgroups). Command: `docker run --rm alpine echo "Hello"`.
+- **Beat 1.3 — Images vs. Containers:** Read-only layered blueprint vs. thin writable top layer; registries & version tags (`python:3.12-slim`). Commands: `docker pull nginx:alpine`, `docker images`.
+- **Beat 1.4 — Container Lifecycle CLI:** `docker run`, `docker ps -a`, `docker logs`, `docker exec -it ... sh`, `docker stop`, `docker rm`, `docker rmi`.
+- **Beat 1.5 — Detached Mode & Port Mapping:** `-d` background, `-p host:container` customs gate. Command: `docker run -d --name dock-1 -p 8081:80 nginx:alpine`.
+- **Lab 1:** Run `nginx:alpine` on `8081`, verify `curl -I http://localhost:8081`, inspect `docker logs` & `docker exec`, then `stop` & `rm`.
+
+### Module 2 — Dockerfile & Building Custom Images (25 min, `02-dockerfile-and-image-builds.md`)
+- **Beat 2.1 — Anatomy of a `Dockerfile`:** `FROM`, `WORKDIR`, `COPY`, `RUN`, `ENV`, `EXPOSE`, `USER`, `CMD` vs. `ENTRYPOINT`. Command: `docker build -t cargo-api:1.0 ./api`.
+- **Beat 2.2 — Layer Caching & `.dockerignore`:** Copy `requirements.txt` and `pip install` *before* `COPY app ./app` so code edits stay `CACHED`; exclude `.venv`, `__pycache__`, `.git`, `*.db`. Command: `docker history cargo-api:1.0`.
+- **Beat 2.3 — Lean Images, Non-Root & Multi-Stage:** `python:3.12-slim`, `USER harbor` (least privilege), multi-stage builds. Command: `docker exec api-test whoami`.
+- **Lab 2:** Build `cargo-api:1.0`, run on `-p 8000:8000`, verify `/health` and `/docs`, run `docker exec api-test pytest -q`, then clean up.
+
+### Module 3 — Volumes, Bind Mounts & Persistent Data (20 min, `03-volumes-and-persistence.md`)
+- **Beat 3.1 — Ephemeral Container Problem:** Data in container writable layer vanishes on `docker rm`.
+- **Beat 3.2 — Named Volumes (Bonded Warehouses):** `docker volume create cargo-data`, `docker volume ls`, `-v cargo-data:/data`, `docker compose down` (keeps data) vs. `down -v` (wipes data).
+- **Beat 3.3 — Bind Mounts & `tmpfs`:** Live host code reload `-v "$(pwd)/api/app:/srv/app"`, read-only `:ro`, in-memory `tmpfs`.
+- **Lab 3:** Create `harbor-lab-vol`, `POST /containers`, `docker rm -f` container, recreate with same volume and verify data persists via `GET /containers`.
+
+### Module 4 — Docker Networking & Multi-Container Communication (25 min, `04-docker-networking.md`)
+- **Beat 4.1 — Network Drivers:** `bridge` (default/custom), `host`, `none`.
+- **Beat 4.2 — Default vs. User-Defined Bridge (Container DNS):** Default bridge has no DNS; user-defined bridge (`harbor-net`) resolves container/service names (`redis:6379`). Escaping the `localhost` trap. Commands: `docker network create harbor-net`, `docker network inspect harbor-net`.
+- **Beat 4.3 — Multi-Container `docker-compose.yml`:** `api` + `redis` + `harbor-net` + `cargo-data` + `redis-data` + `healthcheck` + `depends_on: condition: service_healthy`. Commands: `docker compose up --build -d`, `docker compose ps`, `docker compose down`.
+- **Lab 4:** Start stack, verify `/health` (`"redis": "connected"`), test DNS via `docker compose exec api python -c "import socket; print(socket.gethostbyname('redis'))"`.
+
+### Module 5 — Capstone: Containerise the Python API End-to-End (30 min, `05-containerise-the-python-api-capstone.md`)
+- **Beat 5.1 — Full-Stack Architecture Review:** **Cargo Manifest API** (`FastAPI` + `SQLite` at `/data/manifest.db` + `Redis` at `redis://redis:6379/0`; endpoints `/health`, `/containers`, `/containers/{id}`, `/stats`).
+- **Beat 5.2 — Verification:** `docker compose exec api pytest -q` and `./scripts/smoke.sh`.
+- **Beat 5.3 — 4-Fault Incident Triage (`./scripts/break.sh <fault>` & `./scripts/fix.sh`):**
+  1. `loopback-bind` (`127.0.0.1` instead of `0.0.0.0`)
+  2. `localhost-redis` (`REDIS_URL=redis://localhost:6379/0`)
+  3. `readonly-data` (`cargo-data:/data:ro`)
+  4. `redis-down` (`harbor-redis` paused)
+- **Lab 5:** Add a field/filter to `api/app/main.py` + test in `api/tests/test_main.py`, rebuild (`docker compose up --build -d`), verify `pytest` + `smoke.sh` + data persistence.
 
