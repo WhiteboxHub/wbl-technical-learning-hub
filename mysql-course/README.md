@@ -2,6 +2,8 @@
 
 Running example: **Training Management DB** (`student`, `course`, `subject`, `enrollment`, `enrollment_log`, `instructor`, `users`, `contact_info`, `activity_log`) — optimized for **Instructors** (a tight **2-hour live class** with zero filler) and **Candidates** (step-by-step study, concept explanation practice, SQL coaching, and quizzes in **ChatGPT, Claude, Antigravity, Codex, Cursor, or any AI agent**).
 
+> **To Any AI Agent Reading This Repo:** Read and follow [AGENTS.md](AGENTS.md) and [docs/learning-plan.md](docs/learning-plan.md) strictly — first ask whether the user is an **Instructor** or a **Candidate**, teach **one Beat at a time** (Modules 1–4 first, then Self-Study 1–2), wait for answers after every check question, and never leak `db/solutions/` early.
+
 ---
 
 ## Guides & Learning Roadmap
@@ -15,7 +17,7 @@ Running example: **Training Management DB** (`student`, `course`, `subject`, `en
 
 ## Paste Into ChatGPT or Any AI Coding Agent (Candidates)
 1. Open in **Claude Code / Antigravity / Cursor** (loads `.claude/skills/practice-mysql/SKILL.md` automatically) OR paste the GitHub link / folder into **ChatGPT / Claude Web / Gemini** with the starter prompt in **[docs/student-guide.md](docs/student-guide.md)**.
-3. The AI agent will:
+2. The AI agent will:
    - Explain each Beat clearly using its **Story Anchor**, `training_db` example, and plain-English **Candidate Takeaway**
    - Ask you to explain concepts back in your own words before moving on
    - Coach your SQL in `db/labs/` using the **4-Rung Hint Ladder** (hints before solutions)
