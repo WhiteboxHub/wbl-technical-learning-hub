@@ -24,7 +24,7 @@ This course provides foundational mastery in:
 ## Start Here (Choose Your Role)
 
 ### For Instructors (Teaching a Live Class)
-1. Open `software-design-sdlc/` in your AI assistant (Claude Code, Antigravity, Gemini CLI, etc.).
+1. Open `software-architecture-and-sdlc/` in your AI assistant (Claude Code, Antigravity, Gemini CLI, etc.).
 2. Type **`set up the class`** to verify all modules, docs, and skills.
 3. Type **`teach module 1`** (through `5`) to run the lesson beat-by-beat.
    - Use `next`, `repeat`, `skip`, `jump` (next module), `jump N`, `jump N.M`, `more`, `status`, or `end` to control pacing.
@@ -32,7 +32,7 @@ This course provides foundational mastery in:
 
 ### For Students / Candidates (Learning & Practicing)
 1. Sign up for free **Atlassian Jira Cloud**: [https://www.atlassian.com/software/jira/free](https://www.atlassian.com/software/jira/free) (no credit card, no local servers needed).
-2. Open `software-design-sdlc/` in your AI assistant and type **`set up my environment`**.
+2. Open `software-architecture-and-sdlc/` in your AI assistant and type **`set up my environment`**.
 3. Learn and practice at your own pace by typing any of these:
    - **`learn module 1`** — step-by-step lesson with *Building a House* analogies and check questions
    - **`quiz me on module 1`** — one-question-at-a-time concept drill
@@ -85,7 +85,7 @@ This repository is a self-contained learning lab for candidates after class comp
 
 ## Repository Layout (In Recommended Reading & Execution Order)
 ```
-software-design-sdlc/
+software-architecture-and-sdlc/
 ├── README.md                          # [1. START HERE] Course overview, story anchor, Jira Cloud setup
 ├── instructor-steps.md                # [2. INSTRUCTOR FLOW] Beat-by-beat live delivery commands
 │

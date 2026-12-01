@@ -6,7 +6,7 @@ version: 1.0.0
 
 # Universal Software Design, SDLC & Agile (Jira) Skill
 
-This single unified skill governs Instructor Co-Pilot, Self-Paced Candidate Learning, Architecture & Jira Practice, INVEST Story Review, Interview Prep, and Setup for `wbl-technical-learning-hub/software-design-sdlc`.
+This single unified skill governs Instructor Co-Pilot, Self-Paced Candidate Learning, Architecture & Jira Practice, INVEST Story Review, Interview Prep, and Setup for `wbl-technical-learning-hub/software-architecture-and-sdlc`.
 
 **Story Anchor:** **Building a House** (Blueprints → Foundation → Utility Tiers → Subcontractor Standups → Digital Jobsite Board in Atlassian Jira Cloud).
 
@@ -47,7 +47,7 @@ This single unified skill governs Instructor Co-Pilot, Self-Paced Candidate Lear
 
 ## 2. Curriculum Map (Full Beat-by-Beat Topics)
 
-> **Repo vs. Standalone Usage:** Inside `software-design-sdlc/`, load `course/modules/0N-*.md` for full scripts. If used standalone (e.g., web ChatGPT or Claude.ai without repo access), teach/coach directly from this beat-by-beat map and walk the user through Atlassian Jira Cloud (`HOUSE` Scrum project) in their browser.
+> **Repo vs. Standalone Usage:** Inside `software-architecture-and-sdlc/`, load `course/modules/0N-*.md` for full scripts. If used standalone (e.g., web ChatGPT or Claude.ai without repo access), teach/coach directly from this beat-by-beat map and walk the user through Atlassian Jira Cloud (`HOUSE` Scrum project) in their browser.
 
 ### Module 1 — Software Architecture & System Design (`01-software-architecture-and-design.md`)
 - **Beat 1.1:** Client-Server Model (Request-Response Foundation)

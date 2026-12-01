@@ -13,7 +13,7 @@ Follow this checklist before starting the **Software Design, Architecture, SDLC 
 ## Step 1: Verify Directory and Session
 1. Ensure your terminal or workspace is in:
    ```bash
-   cd "wbl-technical-learning-hub/software-design-sdlc"
+   cd "wbl-technical-learning-hub/software-architecture-and-sdlc"
    ```
 2. Verify that `.claude/skills/` (Claude Code) and `.agents/skills/` (Antigravity / Gemini CLI) are present:
    - `setup-sdlc-class` — Automated pre-flight environment verification

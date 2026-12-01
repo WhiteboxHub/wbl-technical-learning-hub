@@ -14,10 +14,10 @@ Running project anchor: **Building a House (The Smart House Construction Project
 1. **Set Up & Verify the Course Folder:**
    - Open a terminal inside the course folder and verify all modules, docs, and skills exist:
      ```bash
-     cd wbl-technical-learning-hub/software-design-sdlc
+     cd wbl-technical-learning-hub/software-architecture-and-sdlc
      ls -la course/modules docs .claude/skills .agent/skills
      ```
-   - Open this `software-design-sdlc/` folder directly in **Claude Code** or **Antigravity** and start a **fresh session** so the skills auto-load.
+   - Open this `software-architecture-and-sdlc/` folder directly in **Claude Code** or **Antigravity** and start a **fresh session** so the skills auto-load.
    - No Docker containers, local databases, or coding IDEs are required.
 
 2. **Overview of All 5 Modules (What You Will Learn & Practice):**

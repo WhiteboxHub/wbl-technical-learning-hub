@@ -2,14 +2,14 @@
 
 Course: **Software Design, Architecture, SDLC, Agile & Jira**  
 Anchor Story: **Building a House**  
-Project Folder: `wbl-technical-learning-hub/software-design-sdlc`  
+Project Folder: `wbl-technical-learning-hub/software-architecture-and-sdlc`  
 Reference Curriculum: Software Architecture, SDLC Models, Agile Methodology & Jira  
 
 ---
 
 ## 1. Before Class (Instructor Checklist)
 1. **Open the correct workspace**:
-   - In Claude Code / Antigravity, open `wbl-technical-learning-hub/software-design-sdlc`.
+   - In Claude Code / Antigravity, open `wbl-technical-learning-hub/software-architecture-and-sdlc`.
    - Start a fresh session so the native skills load properly (`.claude/skills/` for Claude Code, `.agents/skills/` for Antigravity / Gemini CLI).
 2. **Verify Environment (Zero-Docker / Cloud-First)**:
    - In chat, type: `set up the class` or `verify setup` to verify all 5 modules, 5 skills, and documentation.

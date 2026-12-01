@@ -33,9 +33,9 @@ Content lives in `course/modules/0N-*.md` (Modules 1–5).
 
 ## Class Setup (Before Teaching)
 1. **Open the Course Workspace:**
-   - Open `wbl-technical-learning-hub/software-design-sdlc` in a fresh **Claude Code** or **Antigravity** session so `.claude/skills/` and `.agent/skills/` load automatically:
+   - Open `wbl-technical-learning-hub/software-architecture-and-sdlc` in a fresh **Claude Code** or **Antigravity** session so `.claude/skills/` and `.agent/skills/` load automatically:
      ```bash
-     cd wbl-technical-learning-hub/software-design-sdlc
+     cd wbl-technical-learning-hub/software-architecture-and-sdlc
      ```
 2. **Run Pre-Flight Check (`setup-sdlc-class`):**
    - Run `set up the class` (or verify `course/modules/01-*.md`–`05-*.md`, `docs/*`, and all skills are present).
