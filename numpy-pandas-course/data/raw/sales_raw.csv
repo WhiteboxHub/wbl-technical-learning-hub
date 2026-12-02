@@ -1,0 +1,23 @@
+order_id,customer_id,region,category,quantity,unit_price,discount_pct,order_date
+ORD-1001,C001, west ,Electronics,2,$120.50,0.1,2026-10-01
+ORD-1002,C002,East,electronics ,1,85.00,,2026-10-01
+ORD-1003,C003,NORTH,Office, 5 ,$19.99,0.05,10/02/2026
+ORD-1003,C003,NORTH,Office, 5 ,$19.99,0.05,10/02/2026
+ORD-1004,C004,south,Furniture,1,"$1,200.00",0.15,2026-10-03
+ORD-1005,C005,West,Office,3,12.50,,2026-10-03
+ORD-1006,C001,west,Electronics,2,$250.00,0.0,2026-10-04
+ORD-1007,C006,East ,Furniture,4,,0.1,2026-10-04
+ORD-1008,C007,South,electronics,2,$95.00,,2026-10-05
+ORD-1009,C008,North,Office,10,4.50,0.05,2026-10-05
+ORD-1010,C003,north,Electronics,1,$499.00,0.2,2026-10-06
+ORD-1011,C009,EAST,Furniture,2,$340.00,,2026-10-06
+ORD-1012,C010,West,Office,6,15.00,0.0,2026-10-07
+ORD-1013,C002, east,Electronics,3,$75.00,0.1,2026-10-07
+ORD-1014,C004,South,Office,N/A,$22.00,,2026-10-08
+ORD-1015,C005,west,Furniture,1,$650.00,0.1,2026-10-08
+ORD-1016,C006,East,Electronics,2,$180.00,,2026-10-09
+ORD-1017,C007,SOUTH,Office,8,9.50,0.05,2026-10-09
+ORD-1018,C008,North,Furniture,1,$890.00,0.15,bad_date
+ORD-1019,C009,East,Office,4,18.00,,2026-10-10
+ORD-1020,C010,West,Electronics,2,$310.00,0.1,2026-10-10
+ORD-1020,C010,West,Electronics,2,$310.00,0.1,2026-10-10
