@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bistro-config
+  namespace: bistro-production
+data:
+  ENVIRONMENT: "production"
+  PORT: "8000"
+  HOST: "0.0.0.0"
+  DEBUG: "false"
+  CACHE_TTL_SECONDS: "300"
+  STORY_ANCHOR: "The Restaurant, Fully Staffed"
+  AWS_REGION: "us-east-1"
