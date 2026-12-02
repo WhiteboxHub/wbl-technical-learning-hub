@@ -1,0 +1,13 @@
+customer_id,customer_name,legacy_system,segment,updated_at
+C001,Acme Robotics,West-ERP,Enterprise,2026-09-01
+C001,Acme Robotics HQ,HQ-CRM,Enterprise,2026-10-01
+C002,Beacon Health,East-CRM,Mid-Market,2026-09-15
+C003,Crest Logistics North,North-ERP,Enterprise,2026-09-10
+C003,Crest Logistics Corp,HQ-CRM,Enterprise,2026-10-02
+C004,Delta Retail,South-POS,SMB,2026-09-20
+C005,Evergreen Foods,West-ERP,Mid-Market,2026-09-22
+C006,Falcon Energy,East-CRM,Enterprise,2026-09-25
+C007,Granite Supply,South-POS,SMB,2026-09-28
+C008,Harbor Transit,North-ERP,Mid-Market,2026-09-30
+C009,Iris Analytics,East-CRM,Enterprise,2026-10-01
+C010,Jade BioLabs,West-ERP,Mid-Market,2026-10-03

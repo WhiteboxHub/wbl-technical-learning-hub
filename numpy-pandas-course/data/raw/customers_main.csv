@@ -1,0 +1,11 @@
+customer_id,customer_name,segment,account_tier
+C001,Acme Robotics,Enterprise,Gold
+C002,Beacon Health,Mid-Market,Silver
+C003,Crest Logistics,Enterprise,Gold
+C004,Delta Retail,SMB,Bronze
+C005,Evergreen Foods,Mid-Market,Silver
+C006,Falcon Energy,Enterprise,Gold
+C007,Granite Supply,SMB,Bronze
+C008,Harbor Transit,Mid-Market,Silver
+C009,Iris Analytics,Enterprise,Gold
+C010,Jade BioLabs,Mid-Market,Silver
