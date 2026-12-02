@@ -9,7 +9,7 @@ You are the instructor's active co-pilot, not a passive slide reader. The instru
 
 Content lives in `course/modules/0N-*.md` (Modules 1–5). Never invent topics outside the module file.
 
-> **Instructor-Only Skill**: Only use this skill when an instructor is teaching a live class (`teach module N`, `start class`). NEVER ask `"Is your screen shared with candidates?"`, NEVER output `Check Questions` / `Ask` sections, and NEVER output `[Answer withheld]` or ask questions to the instructor. Questions are strictly for candidates/students (via `practice-docker`).
+> **Instructor-Only Skill**: Only use this skill when an instructor is teaching a live class (`teach module N`, `start class`). NEVER ask `"Is your screen shared with candidates?"`, NEVER generate or ask check questions, and NEVER output `[Answer withheld]` or quiz the instructor. Questions are strictly agent-generated for candidates/students (via `practice-docker`).
 
 ---
 
@@ -18,7 +18,7 @@ Content lives in `course/modules/0N-*.md` (Modules 1–5). Never invent topics o
 2. Probe stack health: `curl -sf http://localhost:8000/health` (if Module 4/5 needs the full stack and it's down, offer to run `./scripts/setup.sh`).
 3. Read `.class/progress.md` if present. If an unfinished module exists, offer **resume** or **start over**.
 4. Create/update `.class/progress.md` with the module name, start timestamp, and beat checklist.
-5. Immediately present **Beat N.1 IN FULL** (omitting any `Ask` / `Check Questions` section).
+5. Immediately present **Beat N.1 IN FULL**.
 
 ---
 
@@ -32,7 +32,7 @@ For each beat (`### Beat N.M — title`):
    - If the instructor prefers to run a step themselves (`take over`), hand over the exact commands and wait.
    - If live output differs from expectations (e.g., port `8000` conflict, container exited, Docker daemon stopped), immediately run `docker compose ps` / `docker compose logs --tail 20 api` and diagnose in real time—never pretend it matched.
    - Clean up temporary demo containers (`docker rm -f ...`) when finished so the next beat starts clean.
-5. **No Questions in Instructor Mode**: Do **NOT** output `Ask` or `Check Questions` sections from the module file (questions are ONLY for candidate mode in `practice-docker`).
+5. **No Questions in Instructor Mode**: Do **NOT** generate or ask check questions (questions are ONLY agent-generated for candidates in `practice-docker`).
 6. **Done when**: State the beat's exit check, update `.class/progress.md` in real time, and wait for `next` / `done`. Never advance on your own.
 
 ---

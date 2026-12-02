@@ -21,6 +21,8 @@ By the end of this module, candidates can:
   - **Ephemeral by Design**: Every file written inside a container (e.g., `/data/manifest.db`) lives in that container's thin **writable layer**.
   - **The Trap**: `docker stop` keeps the writable layer, so data appears safe during a restart. **As soon as you run `docker rm` (or `docker compose down` + rebuild), the writable layer is deleted permanently.**
   - **Golden Rule**: Containers should be **stateless and replaceable**. State (databases, uploads, logs) must live **outside** the container's writable layer in a **Volume**.
+  - **Why This Enables Zero-Fear Upgrades**: Once state is externalized, you can destroy and replace a container in seconds to patch Python, upgrade FastAPI, or roll back a bad release without touching your data.
+  - **Copy-on-Write Performance**: Writing heavy database I/O directly to a container's writable layer goes through the UnionFS overlay driver and is slower—volumes bypass that overhead and write at native filesystem speed.
 
 - **Demo / Failure Trace (run: instructor):**
   Demonstrate data loss without a volume:
@@ -30,9 +32,6 @@ By the end of this module, candidates can:
   4. Start a fresh container `docker run -d --name ephemeral-api -p 8000:8000 cargo-api:1.0` and `GET /containers` — the list is empty (`[]`)!
   **Point out:**
   - The SQLite database `/data/manifest.db` was created inside the old container's writable layer and vanished with `docker rm`.
-
-- **Ask (Check Questions):**
-  - Q: If you run `docker stop` and `docker start` on a container without a volume, is the data lost? What about `docker rm` + `docker run`? — A: `stop`/`start` preserves the container's writable layer; `rm` + `run` creates a brand-new container and permanently destroys the old data.
 
 - **Done when:** Candidates can explain why containers must be treated as ephemeral and why databases never store data only in the container writable layer.
 
@@ -55,6 +54,8 @@ By the end of this module, candidates can:
     - Modern `--mount` syntax (more explicit): `--mount type=volume,src=cargo-data,dst=/data`.
   - **Lifecycle Commands**: `docker volume ls`, `docker volume inspect cargo-data`, `docker volume rm cargo-data`, `docker volume prune`.
   - **Warning**: `docker compose down` keeps named volumes; `docker compose down -v` **deletes** them!
+  - **Multi-Container Sharing**: Multiple containers can attach to the same named volume simultaneously (for example, your `api` writing logs or snapshots while a sidecar backup container reads them).
+  - **Backup & Portability**: Because named volumes live in Docker's managed area, you can back one up cleanly by mounting it into a temporary `alpine` container and running `tar czf /backup/data.tar.gz -C /data .`.
 
 - **Demo / Command Trace (run: instructor):**
   Prove persistence across container replacement:
@@ -70,10 +71,6 @@ By the end of this module, candidates can:
   **Point out:**
   - The record created by `api-v1` is immediately returned by `api-v2`!
   - Note on permissions: Because `api/Dockerfile` created `/data` owned by user `harbor`, Docker initializes the empty named volume with `harbor`'s ownership.
-
-- **Ask (Check Questions):**
-  - Q: If you delete `api-v1` and start `api-v2` with `-v cargo-data:/data`, does Docker create a new empty volume? — A: No! Because the volume has the same name (`cargo-data`), Docker re-attaches the existing volume so `api-v2` keeps all the old data. (Only an unnamed *anonymous* volume `-v /data` would create a new one.)
-  - Q: What is the difference between `docker compose down` and `docker compose down -v`? — A: `down` stops and removes containers and networks but **preserves** named volumes; `down -v` also **deletes** the named volumes and all persisted data.
 
 - **Done when:** Candidates can attach a named volume to `/data` and verify data survives `docker rm -f`.
 
@@ -94,6 +91,8 @@ By the end of this module, candidates can:
     | **`tmpfs`** | Kernel RAM | No | Sensitive temp tokens, high-speed scratch space |
   - **Read-Only Mounts (`:ro`)**: Append `:ro` (e.g., `-v $(pwd)/nginx.conf:/etc/nginx/nginx.conf:ro`) so a container can read host config but never corrupt it.
   - **Watch Out for Overwriting**: Mounting a bind mount onto `/srv` hides whatever was in `/srv` in the image (don't overwrite `site-packages` if your venv is inside `/srv`—mount only `./api/app:/srv/app`!).
+  - **Dev vs. Prod Rule**: Bind mounts couple the container to your laptop's folder layout (and can be slower on macOS/Windows due to VM file-sharing), so use them for **local development** and switch to baked-in code + **Named Volumes** in production.
+  - **File Permissions Gotcha**: Because bind mounts mirror host files directly, a file owned by your host UID may not be writable by a non-root container user (`harbor`) unless permissions match or the mount is `:ro`.
 
 - **Demo / Command Trace (run: instructor):**
   Run uvicorn with `--reload` using a bind mount for live local dev:
@@ -106,10 +105,6 @@ By the end of this module, candidates can:
   ```
   **Point out:**
   - Notice we combined **both** a bind mount (`/srv/app` for live code reload) and a named volume (`/data` for persistent SQLite data) in one container!
-
-- **Ask (Check Questions):**
-  - Q: When should you use a Bind Mount vs a Named Volume? — A: Use **Bind Mounts** in development when you need direct host access (live code reload, local config files); use **Named Volumes** for persistent database/application state managed by Docker.
-  - Q: What does `:ro` do at the end of `-v ./config.yml:/app/config.yml:ro`? — A: Mounts the file as **read-only** inside the container so the container process cannot modify or delete it.
 
 - **Done when:** Candidates can choose the right mount type for databases, live code reload, and read-only configs.
 

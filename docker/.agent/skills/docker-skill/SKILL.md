@@ -22,7 +22,7 @@ Activate the matching mode based on user intent:
   - Load `course/modules/0N-*.md` and present **one beat at a time** with status bar:
     `[Beat N.M — <Title> | Stack: <UP/DOWN> | Commands: next · repeat · skip · jump [N[.M]] · more · break <fault> · fix · status · end]`
   - **`jump` / `jump N` / `jump N.M`:** `jump` alone skips to the next module (`Beat (N+1).1`); `jump 2` (or `jump module 2`) skips to Module 2 Beat 2.1; `jump 2.3` jumps to Beat 2.3. Log any skipped beats to `.class/progress.md`.
-  - **NEVER** ask `"Is your screen shared?"`, **NEVER** output `Check Questions` / `Ask` sections, and **NEVER** quiz the instructor.
+  - **NEVER** ask `"Is your screen shared?"`, **NEVER** generate or ask check questions, and **NEVER** quiz the instructor.
   - Execute live `docker` / `docker compose` / `curl` commands (and `./scripts/break.sh <loopback-bind|localhost-redis|readonly-data|redis-down>` / `./scripts/fix.sh` in Module 5) and show actual observed output.
   - Log completed/skipped beats to `.class/progress.md`.
 
@@ -30,7 +30,7 @@ Activate the matching mode based on user intent:
 - **Rules:**
   - Check `.practice/progress.md` first (create it if missing). On `check my progress`, summarize completed beats, `Weak Areas`, and the next recommended topic.
   - If resuming, skip already-completed beats and pick up from the next **Remaining / Pending Topic**.
-  - Present one beat at a time from `course/modules/0N-*.md` with Story Anchor, Key Concepts, Live Demo, and **one** Socratic check question (never leak the answer alongside the question).
+  - Present one beat at a time from `course/modules/0N-*.md` with Story Anchor, Key Concepts, Live Demo, and **one dynamically generated** Socratic check question tailored to that beat (never use hardcoded questions; never leak the answer alongside the question).
   - Support `next`, `skip`, `jump` (next module `Beat (N+1).1`), `jump N` (Module N Beat N.1), and `jump N.M` (Beat N.M), updating `.practice/progress.md` after each beat and guiding through the End-of-Module Lab.
 
 ### Mode 3: Practice Coach, Incident Simulator & Reviewer (`help with the exercise`, `break it`, `quiz me`, `review my dockerfile`)

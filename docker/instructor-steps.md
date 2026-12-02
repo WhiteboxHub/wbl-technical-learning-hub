@@ -19,7 +19,7 @@ Project Folder: `wbl-technical-learning-hub/docker`
 1. Type: **`setup docker class`** or **`set up the class`**
    - The agent verifies Docker availability, modules, API files, and skills readiness.
 2. Type: **`teach module N`** (e.g., `teach module 1`).
-3. The co-pilot **never** asks about screen sharing, **never** outputs `Ask` / `Check Questions` sections, and **never** quizzes the instructor. (Topic-wise check questions are only asked to candidates in candidate mode.)
+3. The co-pilot **never** asks about screen sharing, **never** generates or asks check questions, and **never** quizzes the instructor. (Agent-generated check questions are only asked to candidates in candidate mode.)
 
 ---
 

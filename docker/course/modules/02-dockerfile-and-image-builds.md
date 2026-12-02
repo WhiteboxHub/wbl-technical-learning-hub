@@ -45,10 +45,8 @@ By the end of this module, candidates can:
   **Point out:**
   - `PYTHONUNBUFFERED=1` ensures Python prints logs immediately so `docker logs` works in real time.
   - `--host 0.0.0.0` in `CMD` is mandatory: if `uvicorn` binds to `127.0.0.1` inside the container, host port forwarding (`-p 8000:8000`) cannot reach it!
-
-- **Ask (Check Questions):**
-  - Q: What happens if you run `uvicorn app.main:app --host 127.0.0.1 --port 8000` inside a container with `-p 8000:8000`? — A: Requests from the host will fail (`Connection reset by peer` / empty reply) because `127.0.0.1` inside the container only listens to the container's own loopback interface, not the bridge network interface.
-  - Q: Does `EXPOSE 8000` automatically make port 8000 reachable on `localhost:8000`? — A: No! `EXPOSE` is metadata/documentation. Only `-p 8000:8000` publishes the port.
+  - `EXPOSE 8000` is purely documentation for humans and tooling—only `-p 8000:8000` (or `ports:` in Compose) actually opens the customs gate to the host.
+  - Combining `ENTRYPOINT` (the fixed binary) with `CMD` (default flags) lets users override just the flags at `docker run` without rewriting the whole command.
 
 - **Done when:** Candidates can explain every instruction in `api/Dockerfile` and why `--host 0.0.0.0` is required.
 
@@ -67,6 +65,8 @@ By the end of this module, candidates can:
   - **Build Context & `.dockerignore`**:
     - When you run `docker build ./api`, Docker sends the entire `./api` directory (the **build context**) to the Docker daemon.
     - Without `.dockerignore`, you accidentally copy `.venv/`, `__pycache__/`, `.git/`, `.env`, or `*.db` into the build context—slowing builds and risking secret leaks.
+  - **Cache Busting Tip**: Keep `RUN apt-get update && apt-get install ...` in a single `RUN` instruction and clean up apt lists (`rm -rf /var/lib/apt/lists/*`) in the same layer so deleted files don't bloat the image.
+  - **BuildKit Parallelism**: Modern Docker uses BuildKit by default, which skips unused build stages, mounts pip/apt caches cleanly, and prints exact `CACHED` vs. step timings.
 
 - **Demo / Command Trace (run: instructor):**
   Build the API image, then observe cache hits:
@@ -77,10 +77,6 @@ By the end of this module, candidates can:
   **Point out:**
   - `docker history` shows every layer and its size.
   - Re-running `docker build -t cargo-api:v1 ./api` finishes almost instantly because all layers are `CACHED`.
-
-- **Ask (Check Questions):**
-  - Q: Why do we copy `requirements.txt` and run `pip install` *before* `COPY app ./app`? — A: So that changing Python source files in `app/` does not invalidate the `pip install` cache layer.
-  - Q: Name two things that should always be in `.dockerignore` for a Python project. — A: `.venv/` (or `venv/`), `__pycache__/`, `.git/`, `.env` (secrets), `*.db`.
 
 - **Done when:** Candidates can diagnose a slow Dockerfile with `COPY . .` before `pip install` and fix it.
 
@@ -98,10 +94,8 @@ By the end of this module, candidates can:
     - `python:3.12-alpine` (~50 MB): Uses `musl` libc instead of `glibc`—many Python packages with C extensions have no prebuilt `musl` wheels and take minutes to compile.
   - **Non-Root User (`USER harbor`)**: By default, containers run as `root` (UID 0). If an attacker exploits a vulnerability in your web framework while running as `root`, they gain `root` inside the container (and potentially on mounted volumes). Creating a dedicated non-root user (`harbor`) limits the blast radius.
   - **Multi-Stage Builds**: Use a `builder` stage (`FROM python:3.12 AS builder`) to compile wheels or frontend assets, then `COPY --from=builder` only the compiled artifacts into a clean `python:3.12-slim` final stage.
-
-- **Ask (Check Questions):**
-  - Q: Why is `python:3.12-slim` usually preferred over `python:3.12-alpine` for Python APIs? — A: `alpine` uses `musl` libc, which often lacks prebuilt Python wheels (`manylinux`) and forces slow C compilation; `slim` uses `glibc` while staying small.
-  - Q: Why should a production `Dockerfile` include a `USER` instruction? — A: To follow the principle of least privilege so the application process does not run as `root` inside the container.
+  - **Why Smaller Images Matter**: Smaller images pull faster in CI/CD and Kubernetes autoscaling, cost less to store in registries, and contain fewer OS binaries for attackers to exploit (smaller CVE attack surface).
+  - **Container `HEALTHCHECK`**: Adding a `HEALTHCHECK` instruction (or Compose `healthcheck:`) lets Docker and orchestrators detect when an app is frozen or still booting, rather than assuming `Up` means ready for traffic.
 
 - **Done when:** Candidates can justify `python:3.12-slim`, non-root `USER`, and multi-stage builds.
 

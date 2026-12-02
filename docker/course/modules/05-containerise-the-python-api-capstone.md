@@ -26,9 +26,8 @@ By the end of this capstone module, candidates can:
     1. **Image & Dockerfile** (Module 1–2): `api/Dockerfile` + `api/.dockerignore`.
     2. **Volumes** (Module 3): `cargo-data` + `redis-data` named volumes.
     3. **Networking** (Module 4): `harbor-net` bridge + `service_healthy` dependency.
-
-- **Ask (Check Questions):**
-  - Q: If you update `api/app/main.py` and run `docker compose up --build -d`, what happens to your existing containers in `/data/manifest.db`? — A: They are preserved! `cargo-data` is a named volume mounted at `/data`, independent of the rebuilt `api` container.
+  - **Request Flow End-to-End**: A request to `http://localhost:8000/containers` enters through `-p 8000:8000`, hits `uvicorn` (`0.0.0.0:8000`) running as non-root `harbor`, reads/writes SQLite on `cargo-data` (`/data/manifest.db`), and increments hit counters in `redis:6379` over `harbor-net`.
+  - **Environment Configuration**: Keeping `REDIS_URL` and `MANIFEST_DB_PATH` as environment variables (`ENV` / Compose `environment:`) lets the exact same image run in local dev, CI, and production without code changes.
 
 - **Done when:** Candidates can trace a request from `curl localhost:8000/containers` through port mapping, FastAPI, SQLite on `cargo-data`, and Redis on `harbor-net`.
 
@@ -46,9 +45,8 @@ By the end of this capstone module, candidates can:
   **Point out:**
   - `pytest -q` runs inside the exact container image that runs in production—no "works on my laptop virtualenv" surprises.
   - `scripts/smoke.sh` verifies live HTTP endpoints end-to-end.
-
-- **Ask (Check Questions):**
-  - Q: Why do we run `docker compose exec api pytest -q` inside the container instead of only running `pytest` on our host laptop? — A: Running inside the container tests against the exact Python version, installed dependencies, and environment variables packaged in the image, eliminating "works on my laptop virtualenv" drift.
+  - Combining unit tests (`pytest`) with live smoke tests (`curl` against the running stack) catches both Python logic bugs and container wiring/networking misconfigurations.
+  - Checking `docker compose ps` before running smoke tests confirms every container is not just `Up`, but passing its `HEALTHCHECK` (`healthy`).
 
 - **Done when:** All `pytest` tests and `scripts/smoke.sh` pass against the running stack.
 
@@ -70,9 +68,8 @@ By the end of this capstone module, candidates can:
   4. **Data Disappeared After `docker compose down -v` or `docker rm`**:
      - Cause: No named volume mounted, or `-v` flag deleted the volume.
      - Fix: Always declare `volumes:` for stateful paths (`/data`, `/var/lib/postgresql/data`) and avoid `-v` unless intentionally resetting.
-
-- **Ask (Check Questions):**
-  - Q: A teammate says "My FastAPI container is `Up` in `docker ps`, and `uvicorn` logs say `Uvicorn running on http://127.0.0.1:8000`, but `curl http://localhost:8000/health` fails from my laptop." What is the exact bug? — A: `uvicorn` is listening on `127.0.0.1` (loopback) inside the container instead of `0.0.0.0`, so Docker's port forwarder cannot reach it.
+  - **Standard Triage Order**: Always check `docker compose ps` (is it Up/Healthy?) $\rightarrow$ `docker compose logs --tail 25 <service>` (any stack trace or bind address?) $\rightarrow$ `docker inspect` / `docker network inspect` (mounts, env vars, DNS).
+  - **Permission Denied on Volumes**: If a non-root container (`USER harbor`) fails with `PermissionError` writing to `/data`, verify the directory ownership in the Dockerfile (`chown harbor:harbor /data`) before the volume is initialized.
 
 - **Done when:** Candidates can diagnose all 4 failure modes from symptoms alone.
 

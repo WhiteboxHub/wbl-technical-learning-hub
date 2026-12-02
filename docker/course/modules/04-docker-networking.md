@@ -26,9 +26,8 @@ By the end of this module, candidates can:
     - `host`: Shares the host's network namespace directly (useful for ultra-low-latency Linux networking, loses port isolation).
     - `none`: Disables all external networking.
   - **Inspecting Networks**: `docker network ls` and `docker network inspect <net>`.
-
-- **Ask (Check Questions):**
-  - Q: Which Docker network driver would you use to run an untrusted script that must have zero internet or LAN access? — A: `none` (`--network none`).
+  - **Choosing the Right Driver**: 95% of local and single-host workloads use a **user-defined `bridge`**; reserve `host` for specialized Linux performance tuning and `none` for sandboxed offline jobs.
+  - **Egress vs. Ingress**: By default, containers on a `bridge` network can initiate outbound connections (e.g., calling external APIs or `pip`), while inbound traffic from the host or internet is blocked unless explicitly published with `-p`.
 
 - **Done when:** Candidates can name the three single-host network drivers and when to use each.
 
@@ -50,6 +49,8 @@ By the end of this module, candidates can:
   - **The `localhost` Trap**:
     - Inside `harbor-api`, `localhost` (or `127.0.0.1`) means **inside `harbor-api` itself**—NOT your laptop and NOT `harbor-redis`!
     - Always use the target **container/service name** (e.g., `redis`, not `localhost`) when one container calls another.
+  - **Internal-Only Services**: Keeping internal datastores like Redis or Postgres off `-p` host ports prevents accidental exposure and avoids port collisions on your laptop.
+  - **Multi-Network Segmentation**: A single container can join multiple networks (e.g., `frontend-net` and `backend-net`) so a reverse proxy can reach the API without ever having network access to the database.
 
 - **Demo / Command Trace (run: instructor):**
   Wire `redis` and `cargo-api` manually on a user-defined network:
@@ -66,10 +67,6 @@ By the end of this module, candidates can:
   - Notice `redis` has **no `-p 6379:6379`**! It is **not** exposed to the host internet/laptop—only `api` inside `harbor-net` can reach `redis:6379`.
   - `/health` reports `"redis": "connected"` because `api` resolved `redis` via Docker's embedded DNS.
   - Clean up: `docker rm -f api redis && docker network rm harbor-net`.
-
-- **Ask (Check Questions):**
-  - Q: Why does `REDIS_URL=redis://localhost:6379/0` fail inside the `api` container even when Redis is running on the same Docker host? — A: Because `localhost` inside the `api` container refers to the `api` container's own loopback interface, not the Redis container. It must use the container/service name (`redis://redis:6379/0`) on a shared user-defined bridge network.
-  - Q: Why didn't we publish `-p 6379:6379` on the Redis container? — A: Only the `api` container needs to talk to Redis; keeping Redis off host ports reduces attack surface and prevents port conflicts.
 
 - **Done when:** Candidates can create a user-defined bridge network, attach two containers, and explain why container DNS replaces `localhost`.
 
@@ -89,6 +86,8 @@ By the end of this module, candidates can:
     - `docker compose logs -f api`: Tail logs for a specific service.
     - `docker compose exec api pytest -q`: Run tests inside the running service.
     - `docker compose down` (keeps volumes) vs `docker compose down -v` (wipes volumes).
+  - **Reproducible Environments**: Anyone on the team can clone the repo and run `docker compose up --build -d` to get the exact same network, volumes, and service versions in one command.
+  - **Restart Policies & Clean Logs**: Setting `restart: unless-stopped` in Compose keeps services recovering automatically from crashes or host reboots without manual intervention.
 
 - **Demo / File Walkthrough (run: instructor):**
   Walk through `docker-compose.yml` in the repo root and bring the stack up:
@@ -100,9 +99,6 @@ By the end of this module, candidates can:
   **Point out:**
   - `depends_on: redis: condition: service_healthy` ensures `api` waits until `redis-cli ping` succeeds before starting.
   - Both `api` and `redis` attach to `harbor-net`, and `api` talks to `redis://redis:6379/0`.
-
-- **Ask (Check Questions):**
-  - Q: In `docker-compose.yml`, if `api` needs to connect to `redis`, what hostname does `api` use? — A: `redis` (the service name defined under `services:`).
 
 - **Done when:** Candidates can read `docker-compose.yml` and start/inspect/stop a multi-container stack.
 

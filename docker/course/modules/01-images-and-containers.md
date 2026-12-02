@@ -29,6 +29,8 @@ By the end of this module, candidates can:
   - **Docker Engine vs. Docker Desktop**:
     - On **Linux**, Docker Engine runs natively on the Linux kernel.
     - On **macOS and Windows**, Docker Desktop runs a lightweight Linux VM under the hood because containers rely on **Linux kernel** features (namespaces and cgroups).
+  - **Socket & Permissions**: The CLI communicates with `dockerd` over a Unix socket (`/var/run/docker.sock` on Linux/macOS) or named pipe on Windows—which is why Docker commands fail immediately if Docker Desktop isn't running.
+  - **Remote Daemon Support**: Because the CLI speaks over a REST API, setting `DOCKER_HOST` even lets your local `docker` CLI control a Docker daemon running on a remote cloud server.
 
 - **Demo / Command Trace (run: instructor):**
   Verify the Docker client and daemon are both alive and inspect the engine:
@@ -41,15 +43,11 @@ By the end of this module, candidates can:
   - `docker --version` only checks the CLI client; `docker info` actually talks to the **Docker Daemon** (if Docker Desktop is stopped, `docker info` fails!).
   - Notice `OSType: linux` and `Server Version` in `docker info`—even on macOS or Windows, Docker runs containers inside a Linux kernel.
 
-- **Ask (Check Questions):**
-  - Q: When you type `docker ps` in your terminal, does the `docker` CLI inspect containers directly, or talk to something else? — A: It acts as a **client** sending an API request to the **Docker Daemon (`dockerd`)**.
-  - Q: Why does Docker Desktop on macOS/Windows run a lightweight Linux VM behind the scenes? — A: Because Docker containers use **Linux kernel** isolation features (namespaces and cgroups), which macOS and Windows kernels don't natively provide.
-
 - **Done when:** Candidates can explain what Docker is, name the 3 core parts of Docker's architecture (CLI, Daemon, Registry), and verify their local Docker engine with `docker info`.
 
 ---
 
-### Beat 1.2 — Why Containers? Break-Bulk Chaos vs The Shipping Container
+### Beat 1.2 — Why Containers? Solving "Works on My Machine"
 
 - **Story Anchor (The Shipping Container):**
   Before 1956, global shipping used **break-bulk cargo**: sacks of coffee, barrels of oil, crates of machinery, and coils of wire were loaded piece by piece into a ship's hull. Every port needed custom cranes, different ropes, and days of manual labor. Fragile items got crushed; oil leaked onto coffee.
@@ -62,6 +60,8 @@ By the end of this module, candidates can:
     - **Virtual Machine (VM)**: Like building a fleet of completely separate tugboats, each with its own hull, engine room, and crew (Hypervisor + full Guest OS per app). Heavy (GBs), slow to boot (minutes).
     - **Container**: Like stacking standardized steel boxes onto **one** giant container ship. Every container shares the **host OS kernel** (the ship's hull and engine), while keeping its own isolated filesystem, processes, and network interface (Linux namespaces & cgroups). Lightweight (MBs), starts in milliseconds.
   - **Portability & Isolation**: Two containers on the same host can run Python 3.8 and Python 3.12 simultaneously without ever conflicting.
+  - **Resource Efficiency**: Because containers don't boot a separate OS kernel, you can pack dozens of containers onto a single laptop or cloud VM with near-native CPU and memory overhead.
+  - **Under the Hood (Namespaces & Cgroups)**: **Namespaces** isolate what a container can *see* (its own process tree, network stack, and filesystem), while **cgroups** limit what it can *use* (CPU shares and RAM caps so one runaway container doesn't starve the host).
 
 - **Demo / Conceptual Trace (run: instructor):**
   Run a quick sanity check to show Docker's speed and isolation:
@@ -71,10 +71,6 @@ By the end of this module, candidates can:
   **Point out:**
   - Notice how fast it starts (under a second) compared to booting a VM.
   - `--rm` automatically scraps the container as soon as the command finishes.
-
-- **Ask (Check Questions):**
-  - Q: What do all Docker containers running on the same Linux host share, and what keeps them isolated? — A: They share the **host OS kernel**, while Linux **namespaces** (isolation of PIDs, network, filesystem) and **cgroups** (CPU/memory limits) keep them separated.
-  - Q: Why is a container much smaller and faster to start than a Virtual Machine? — A: A container does not bundle or boot a full Guest Operating System; it only packages the app and its user-space dependencies.
 
 - **Done when:** Candidates can explain the shipping container analogy and contrast VMs vs containers in one sentence each.
 
@@ -91,6 +87,8 @@ By the end of this module, candidates can:
   - **Docker Container**: A runnable instance of an image. Docker adds a thin **writable layer** (Copy-on-Write / UnionFS) on top of the read-only image layers.
   - **Registry**: A warehouse for storing and distributing images (e.g., Docker Hub `docker.io`, GitHub Container Registry `ghcr.io`, AWS ECR).
   - **Image Tags**: `python:3.12-slim` means repository `python`, tag `3.12-slim`. Never rely blindly on `:latest` in production—pin explicit versions!
+  - **Layer Sharing on Disk**: If 5 containers all run from `nginx:alpine`, Docker stores only **one** shared copy of the read-only image layers on disk; each container only adds its own thin writable layer.
+  - **Immutable Blueprints**: Editing a file inside a running container only modifies that container's writable layer—never the underlying image—so deleting the container leaves the image untouched.
 
 - **Demo / Command Trace (run: instructor):**
   Pull an image and inspect local images:
@@ -101,10 +99,6 @@ By the end of this module, candidates can:
   **Point out:**
   - `docker pull` downloads the read-only image layers from Docker Hub.
   - `docker images` shows `REPOSITORY`, `TAG`, `IMAGE ID`, `CREATED`, and `SIZE`. Notice nothing is running yet!
-
-- **Ask (Check Questions):**
-  - Q: If you start 3 containers from `nginx:alpine`, how many copies of the read-only image layers are stored on disk? — A: Only **one** shared set of read-only layers; each container only gets its own thin writable top layer.
-  - Q: If you edit a file inside a running container and delete that container (`docker rm`), does the underlying image change? — A: No. Images are immutable; changes lived only in the container's writable layer.
 
 - **Done when:** Candidates clearly distinguish an Image (immutable template) from a Container (running instance with a writable layer).
 
@@ -125,6 +119,8 @@ By the end of this module, candidates can:
     - `docker rm <container>`: Removes a stopped container (use `-f` to force-remove a running one).
     - `docker rmi <image>`: Removes a local image (only after all containers using it are removed).
   - **PID 1 Rule**: A container stays alive **only as long as its main process (PID 1) is running**. When PID 1 exits, the container stops.
+  - **`run` vs. `exec`**: `docker run` always creates and starts a **brand-new** container from an image, whereas `docker exec` runs a diagnostic command inside an **already running** container.
+  - **Naming & Cleanup**: Passing `--name harbor-web` gives you a memorable handle instead of a random name (`hungry_turing`), and `--rm` auto-deletes one-off containers as soon as they exit.
 
 - **Demo / Command Trace (run: instructor):**
   Run a container, inspect it, exec into it, stop and remove it:
@@ -141,10 +137,6 @@ By the end of this module, candidates can:
   - `docker ps` hides stopped containers; `docker ps -a` reveals them with `Exited (0)`.
   - `docker stop` does not delete the container—you still need `docker rm` (or `--rm` at `run` time).
 
-- **Ask (Check Questions):**
-  - Q: Why does `docker run -it ubuntu echo "hi"` exit immediately instead of staying running? — A: Because `echo "hi"` is PID 1; once it prints and exits, the container has no running main process and stops.
-  - Q: What is the difference between `docker run` and `docker exec`? — A: `docker run` creates and starts a **new** container from an image; `docker exec` runs a command inside an **already running** container.
-
 - **Done when:** Candidates can run, inspect logs, exec into, stop, and remove a container without assistance.
 
 ---
@@ -159,15 +151,14 @@ By the end of this module, candidates can:
   - **Port Mapping (`-p HOST:CONTAINER`)**:
     - Example: `-p 8080:80` forwards traffic arriving on `localhost:8080` of your laptop into port `80` inside the container.
     - You can run two `nginx` containers at once by mapping `-p 8081:80` and `-p 8082:80`—inside each container it's still port `80`, while on the host they don't collide!
-
-- **Ask (Check Questions):**
-  - Q: In `docker run -p 9000:8000 my-api`, which port do you open in your browser (`curl http://localhost:____`)? — A: `9000` (the host port on the left side of the colon).
+  - **Binding Security**: By default `-p 8080:80` binds to `0.0.0.0:8080` on the host; to restrict access strictly to your local machine, use `-p 127.0.0.1:8080:80`.
+  - **Random Host Port (`-P` / `-p 80`)**: If you omit the host port (or pass `-P`), Docker picks an ephemeral free host port automatically—handy when spinning up many parallel test containers without port conflicts.
 
 - **Done when:** Candidates can map a host port to a container port and avoid host port collisions.
 
 ---
 
-### End-of-Module 1 Lab: First Voyage
+### End-of-Module 1 Lab: Run Your First Container
 1. Pull `nginx:alpine` and run it detached as `dock-1` on host port `8081` (`-p 8081:80`).
 2. Verify it responds with `curl -I http://localhost:8081`.
 3. View its access logs with `docker logs dock-1`.
