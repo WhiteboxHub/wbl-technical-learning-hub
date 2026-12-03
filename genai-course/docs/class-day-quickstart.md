@@ -14,12 +14,12 @@ Ensure Docker Desktop is open and green, and `.env` contains your `OPENAI_API_KE
 Wait for the **READY** output. The script boots:
 - **FastAPI API** on `http://localhost:8000`
 - **ChromaDB Vector DB** on `http://localhost:8001`
-- **Streamlit UI** on `http://localhost:3000`
+- **Streamlit UI** on `http://localhost:8501` (alias `http://localhost:3000`)
 - Runs the 10-check smoke test and pre-seeds the 5 HR documents.
 
 ## 3. Open your slides and browser tabs
 - Presenter Screen: Slides or talking bullets from `course/modules/NN-*.md`.
-- Browser Tab 1: Streamlit UI at `http://localhost:3000`
+- Browser Tab 1: Streamlit UI at `http://localhost:8501`
 - Browser Tab 2: Swagger UI at `http://localhost:8000/docs`
 
 ## 4. Begin Teaching

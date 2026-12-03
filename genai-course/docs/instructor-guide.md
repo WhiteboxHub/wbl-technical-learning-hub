@@ -12,18 +12,18 @@ Hands-on curriculum for teaching Transformers, Large Language Models, Tokenizati
 - **You teach; the agent co-pilots.** The agent tracks the teaching plan, runs or hands over terminal and browser demos, holds the answer key, and records candidate progress.
 - **One running domain throughout:** Meridian Solutions internal HR policies (Employee Handbook, PTO & Leave, Healthcare & Benefits, Remote Work, IT Security).
 - **Interactive Multi-Tier Stack:**
-  - **FastAPI API (`:8000`)**: Core endpoints for tokenization, embeddings, chunking, retrieval, generation, and LLM evaluation.
+  - **FastAPI API (`:8000`)**: Core endpoints built with FastAPI and modular LangChain (`langchain-core`, `langchain-openai`, `langchain-chroma`, `langchain-text-splitters`) for tokenization, embeddings, chunking, retrieval, stateless RAG generation (with query rewriting & metadata filtering), and structured LLM evaluation.
   - **ChromaDB Vector DB (`:8001`)**: Containerized vector database storing policy chunk embeddings.
-  - **Streamlit Visual Explorer (`:3000`)**: Visual interactive exploration of token splitting, cosine similarity math, chunking strategies, and end-to-end RAG chat with live context and citation inspection.
+  - **Streamlit Visual Explorer (`:8501`, alias `:3000`)**: Visual interactive exploration of token splitting, cosine similarity math, chunking strategies, and the RAG Grounding Inspector with query rewriting, metadata filter, and citation inspection.
 - **Module Structure:** 5 modular lesson files in `course/modules/`, each structured with **Objectives**, ordered **Beats** (Slides, Say, Demo, Ask, Done-when), an **Exercise**, and a **Done-check**.
 
 | # | Module | File | Core Topics | Live Demos |
 |---|---|---|---|---|
-| 1 | Transformers & Attention | `01-transformers-and-attention.md` | Architecture, Attention formula, BPE tokenization, Context windows | Terminal BPE curl + Streamlit Tokenizer UI (`:3000/01_tokenizer`) |
+| 1 | Transformers & Attention | `01-transformers-and-attention.md` | Architecture, Attention formula, BPE tokenization, Context windows | Terminal BPE curl + Streamlit Tokenizer UI (`:8501/01_tokenizer`) |
 | 2 | LLM APIs & Prompts | `02-llm-apis-and-prompts.md` | Chat Completions, Temperature, Top-p, System prompts, Few-shot, JSON mode | Curl API calls, Structured output tests, In-flight playground |
-| 3 | Embeddings & Vector DBs | `03-embeddings-and-vector-dbs.md` | Semantic embeddings, Cosine distance, Vector search, ChromaDB indexing | Vector math demo, ChromaDB querying, Streamlit Embeddings UI (`:3000/02_embeddings`) |
-| 4 | RAG End-to-End | `04-rag-end-to-end.md` | Chunking strategies, Ingestion, Grounded generation, Abstention, Citations | Chunking UI (`:3000/03_chunker`), RAG Chat UI (`:3000/04_rag_chat`), Abstention curls |
-| 5 | Fine-Tuning & Evaluation | `05-fine-tuning-and-evaluation.md` | RAG vs Fine-tuning decision matrix, LoRA/PEFT, LLM-as-a-judge, Faithfulness | Reference training script walkthrough, Live `/evaluate` judge call, Benchmark report |
+| 3 | Embeddings & Vector DBs | `03-embeddings-and-vector-dbs.md` | Semantic embeddings, Cosine distance, Vector search, ChromaDB indexing | Vector math demo, ChromaDB querying, Streamlit Embeddings UI (`:8501/02_embeddings`) |
+| 4 | RAG End-to-End | `04-rag-end-to-end.md` | Chunking strategies, Ingestion, LangChain LCEL, Query rewriting, Filtering, Abstention, Citations | Chunking UI (`:8501/03_chunker`), RAG Inspector UI (`:8501/04_rag_chat`), Abstention curls |
+| 5 | Fine-Tuning & Evaluation | `05-fine-tuning-and-evaluation.md` | RAG vs Fine-tuning decision matrix, LoRA/PEFT, LLM-as-a-judge, Faithfulness | Evaluation UI (`:8501/05_evaluation`), Live `/evaluate` judge call, Benchmark report |
 
 ---
 

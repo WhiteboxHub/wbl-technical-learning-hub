@@ -1,13 +1,17 @@
-"""ChromaDB interface — Module 3 demos."""
+"""LangChain ChromaDB vector store interface — Module 3 demos."""
 import os
 from typing import Any
 import chromadb
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from .embeddings import get_embeddings_model
 
 _client: Any = None
 COLLECTION_NAME = "hr_documents"
 
 
 def get_client() -> Any:
+    """Return a cached ChromaDB HTTP client."""
     global _client
     if _client is None:
         host = os.getenv("CHROMA_HOST", "vector-db")
@@ -17,41 +21,58 @@ def get_client() -> Any:
 
 
 def get_collection():
+    """Return the raw ChromaDB collection for startup counts and document listing."""
     return get_client().get_or_create_collection(
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"},
     )
 
 
-def add_chunks(document_id: str, chunks: list[dict],
-               embeddings_list: list[list[float]], metadata: dict) -> None:
-    col = get_collection()
+def get_vectorstore() -> Chroma:
+    """Return a LangChain Chroma vector store bound to the configured embedding model."""
+    return Chroma(
+        client=get_client(),
+        collection_name=COLLECTION_NAME,
+        embedding_function=get_embeddings_model(),
+        collection_metadata={"hnsw:space": "cosine"},
+    )
+
+
+def add_chunks(document_id: str, chunks: list[dict], metadata: dict | None = None) -> int:
+    """Store chunked text as LangChain Documents in ChromaDB with deterministic IDs."""
+    base_meta = metadata or {}
+    docs = [
+        Document(
+            page_content=c["text"],
+            metadata={
+                **base_meta,
+                "document_id": document_id,
+                "chunk_index": i,
+                "token_count": c["token_count"],
+            },
+        )
+        for i, c in enumerate(chunks)
+    ]
     ids = [f"{document_id}__chunk_{i}" for i in range(len(chunks))]
-    documents = [c["text"] for c in chunks]
-    metadatas = [{**metadata, "chunk_index": i, "token_count": c["token_count"]}
-                 for i, c in enumerate(chunks)]
-    col.upsert(ids=ids, embeddings=embeddings_list,
-               documents=documents, metadatas=metadatas)
+    get_vectorstore().add_documents(documents=docs, ids=ids)
+    return len(docs)
 
 
-def query(query_embedding: list[float], n_results: int = 3,
-          filter_meta: dict | None = None) -> list[dict]:
-    col = get_collection()
-    kwargs = dict(query_embeddings=[query_embedding], n_results=n_results,
-                  include=["documents", "metadatas", "distances"])
-    if filter_meta:
-        kwargs["where"] = filter_meta
-    results = col.query(**kwargs)
+def similarity_search(query_text: str, n_results: int = 3,
+                      filter_meta: dict | None = None) -> list[dict]:
+    """Query ChromaDB via LangChain similarity_search_with_score and return scored dicts."""
+    pairs = get_vectorstore().similarity_search_with_score(
+        query=query_text,
+        k=n_results,
+        filter=filter_meta or None,
+    )
     out = []
-    for doc, meta, dist in zip(
-        results["documents"][0],
-        results["metadatas"][0],
-        results["distances"][0],
-    ):
+    for doc, dist in pairs:
         # Chroma cosine distance: similarity = 1 - distance
-        score = round(1.0 - dist, 4)
+        score = round(1.0 - float(dist), 4)
+        meta = dict(doc.metadata or {})
         out.append({
-            "text": doc,
+            "text": doc.page_content,
             "score": score,
             "document_id": meta.get("document_id", "unknown"),
             "metadata": meta,
@@ -60,11 +81,12 @@ def query(query_embedding: list[float], n_results: int = 3,
 
 
 def delete_document(document_id: str) -> None:
-    col = get_collection()
-    col.delete(where={"document_id": document_id})
+    """Delete all chunks belonging to a document_id."""
+    get_collection().delete(where={"document_id": document_id})
 
 
 def list_documents() -> list[str]:
+    """Return a sorted list of distinct document_id values stored in ChromaDB."""
     col = get_collection()
     total = col.count()
     if total == 0:

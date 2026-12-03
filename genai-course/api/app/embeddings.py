@@ -1,25 +1,25 @@
-"""Embedding generation using OpenAI — Module 3 demos."""
+"""Embedding generation using LangChain OpenAIEmbeddings — Module 3 demos."""
 import math
 import os
-from openai import OpenAI
-
-_client: OpenAI | None = None
+from langchain_openai import OpenAIEmbeddings
 
 
-def _openai() -> OpenAI:
-    global _client
-    if _client is None:
-        _client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-    return _client
+def get_embeddings_model() -> OpenAIEmbeddings:
+    """Build an OpenAIEmbeddings client configured from environment variables."""
+    model = os.getenv("EMBED_MODEL", "text-embedding-3-small")
+    return OpenAIEmbeddings(
+        model=model,
+        api_key=os.getenv("OPENAI_API_KEY"),
+    )
 
 
 def embed(texts: list[str]) -> list[list[float]]:
-    model = os.getenv("EMBED_MODEL", "text-embedding-3-small")
-    response = _openai().embeddings.create(input=texts, model=model)
-    return [item.embedding for item in response.data]
+    """Embed a list of text strings into dense float vectors."""
+    return get_embeddings_model().embed_documents(texts)
 
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:
+    """Compute cosine similarity between two equal-length vectors."""
     dot = sum(x * y for x, y in zip(a, b))
     mag_a = math.sqrt(sum(x ** 2 for x in a))
     mag_b = math.sqrt(sum(x ** 2 for x in b))

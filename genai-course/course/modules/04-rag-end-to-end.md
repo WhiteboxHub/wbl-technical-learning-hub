@@ -73,14 +73,16 @@ By the end, candidates can trace the full RAG pipeline from ingest to citation, 
 - **Slides:** NEW slide: "Prompt synthesis: enforcing citations and verifiable claims"
 - **Say:**
   - Simply pasting context into an LLM prompt is not enough. You must instruct the model how to cite sources.
-  - In `api/app/rag.py`, context chunks are formatted as numbered blocks: `[1] (source: pto-policy) text...`
+  - In `api/app/rag.py`, the stateless LangChain LCEL chain (`RAG_PROMPT | ChatOpenAI | StrOutputParser`) formats context chunks as numbered blocks: `[1] (source: pto-policy) text...`
+  - **Query Rewriting & Metadata Filtering**: Enabling `rewrite_query: true` runs a lightweight LCEL step (`REWRITE_PROMPT | llm`) before ChromaDB search to expand shorthand queries (e.g., `"coffee shop wifi vpn rules?"`), and `filter` restricts retrieval to a specific `document_id`.
   - The system prompt instructs the model: *"Cite your sources using bracketed numbers [1], [2]. Never state facts not present in the context."*
   - This allows automated parsing of citations and human verification.
 - **Demo (run: agent):**
   ```bash
   curl -s -X POST http://localhost:8000/generate -H "Content-Type: application/json" -d '{"query": "What health insurance plans are available at Meridian?"}' | python3 -m json.tool
+  curl -s -X POST http://localhost:8000/generate -H "Content-Type: application/json" -d '{"query": "coffee shop wifi vpn rules?", "rewrite_query": true, "filter": {"document_id": "remote-work-policy"}}' | python3 -m json.tool
   ```
-  **Point out:** The generated answer explicitly references `[1]` and mentions BlueShield HMO, PPO, and HDHP. The API extracts `sources: ["benefits-and-healthcare"]`.
+  **Point out:** The first call cites `[1]` and extracts `sources: ["benefits-and-healthcare"]`. The second shows `rewritten_query` expanding shorthand into an explicit HR search query and `applied_filter` restricting retrieval to `remote-work-policy`.
 - **Ask:**
   - Q: Why is citation enforcement critical in regulated industries (healthcare, legal, HR)? — A: Answers must be audited; users need to know which policy document authorizes the answer.
   - Q: Can an LLM generate a citation to a chunk it didn't use? — A: Yes, which is why automated evaluation (checking faithfulness) is necessary.

@@ -324,6 +324,28 @@
             },
             "description": "Tests system abstention when context lacks answers to prevent hallucination."
           }
+        },
+        {
+          "name": "RAG Query (Query Rewriting + Metadata Filter)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"coffee shop wifi vpn rules?\",\n  \"n_results\": 3,\n  \"rewrite_query\": true,\n  \"filter\": {\n    \"document_id\": \"remote-work-policy\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/generate",
+              "host": ["{{base_url}}"],
+              "path": ["generate"]
+            },
+            "description": "Demonstrates stateless LangChain query rewriting combined with ChromaDB metadata filtering."
+          }
         }
       ]
     },

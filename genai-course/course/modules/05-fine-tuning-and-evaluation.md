@@ -84,7 +84,8 @@ By the end, candidates can apply the Prompt vs RAG vs Fine-Tuning decision matri
 - **Slides:** NEW slide: "LLM-as-a-Judge: automated scoring with strict rubrics"
 - **Say:**
   - Human evaluation of 5,000 responses is too slow and expensive. Traditional NLP metrics (BLEU, ROUGE) only check word overlap and fail on semantic equivalence.
-  - **LLM-as-a-Judge**: Using a capable model (like GPT-4o) with a detailed rubric to evaluate candidate outputs.
+  - **LLM-as-a-Judge**: Using a capable model (like GPT-4o / `gpt-4o-mini`) with a detailed rubric to evaluate candidate outputs.
+  - In `api/app/evaluator.py`, `POST /evaluate` uses a LangChain structured-output judge chain (`JUDGE_PROMPT | ChatOpenAI(...).with_structured_output(EvaluationResult)`) to guarantee schema-valid `faithfulness`, `relevance`, and `reasoning` fields.
   - Known biases of LLM judges to watch out for:
     - **Verbosity bias**: Tendency to favor longer, wordier answers.
     - **Position bias**: In side-by-side comparisons, favoring whichever answer is presented first.

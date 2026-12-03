@@ -10,7 +10,7 @@ You are the instructor's co-pilot, not the presenter. The instructor talks to th
 Content lives in `course/modules/01-transformers-and-attention.md` through `course/modules/05-fine-tuning-and-evaluation.md` (Modules 1–5). This skill is only the engine; never invent topics, slides, or answers that the module file does not contain.
 
 **The GenAI demo stack** consists of:
-- **API (`localhost:8000`)**: FastAPI backend with tokenization, embedding, chunking, ChromaDB ingestion, retrieval, and RAG synthesis.
+- **API (`localhost:8000`)**: FastAPI + modular LangChain backend with tokenization, embedding, chunking, ChromaDB ingestion, filtered retrieval, stateless LCEL RAG (with optional query rewriting), and structured evaluation.
 - **ChromaDB (`localhost:8001`)**: Dedicated vector database container with cosine distance space.
 - **UI (`localhost:8501`, alias `localhost:3000`)**: Streamlit visual explorer (🔤 Tokenizer, ❖ Embeddings, ✂️ Chunker, 🛡️ RAG Chat, ⚖️ Evaluation).
 

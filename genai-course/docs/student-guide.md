@@ -50,7 +50,7 @@ The running domain throughout this course is **Meridian Solutions**, an enterpri
 
 ## 3. During class
 - Follow along with the instructor’s slides and run the curl requests in your own terminal.
-- Use the **Streamlit Visual UI** (`http://localhost:3000`) to visualize how text is converted to token IDs, how chunking splits documents, and how vectors cluster in semantic space.
+- Use the **Streamlit Visual UI** (`http://localhost:8501` or `http://localhost:3000`) to visualize how text is converted to token IDs, how chunking splits documents, how vectors cluster in semantic space, and how LangChain RAG query rewriting and document filtering affect retrieval.
 - Feel free to experiment! If you corrupt the vector database or want to reset to clean baseline data, run:
   ```bash
   scripts/setup.sh --reset
@@ -73,7 +73,7 @@ Base URL: `http://localhost:8000`
 | `POST` | `/chunk` | Split text (fixed, recursive, sentence) | `curl -X POST http://localhost:8000/chunk -d '{"text":"...","chunk_size":100}'` |
 | `GET` | `/documents` | List indexed HR policy documents | `curl http://localhost:8000/documents` |
 | `POST` | `/retrieve` | Vector similarity search in ChromaDB | `curl -X POST http://localhost:8000/retrieve -d '{"query":"PTO","n_results":2}'` |
-| `POST` | `/generate` | Grounded RAG synthesis with citations | `curl -X POST http://localhost:8000/generate -d '{"query":"What is the 401k match?"}'` |
+| `POST` | `/generate` | Stateless LangChain RAG synthesis (optional `rewrite_query` / `filter`) | `curl -X POST http://localhost:8000/generate -d '{"query":"What is the 401k match?"}'` |
 | `POST` | `/evaluate` | LLM-as-a-judge faithfulness scoring | `curl -X POST http://localhost:8000/evaluate -d '{"question":"...","answer":"...","contexts":["..."]}'` |
 
 ---

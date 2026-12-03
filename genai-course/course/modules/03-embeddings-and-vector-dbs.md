@@ -42,7 +42,7 @@ By the end, candidates can explain embeddings as semantic coordinates, calculate
     - $< 0.30$: Unrelated (used as our abstention threshold).
   - Cosine similarity is magnitude-invariant: length of text doesn't distort the angle.
 - **Demo (run: instructor):**
-  Show page `02_embeddings` in the Streamlit UI (`http://localhost:3000`). Show live comparison of "How much vacation?" vs "PTO policy" ($0.88$) vs "VPN setup" ($0.29$).
+  Show page `02_embeddings` in the Streamlit UI (`http://localhost:8501/02_embeddings`). Show live comparison of "How much vacation?" vs "PTO policy" ($0.88$) vs "VPN setup" ($0.29$).
 - **Ask:**
   - Q: Why is cosine similarity preferred over Euclidean distance for text? — A: Cosine measures direction rather than magnitude, so document length differences don't penalize similarity.
   - Q: If two sentences both discuss financial fraud but take opposite stances, is cosine similarity high or low? — A: High; embedding models group by topic rather than logical polarity.
@@ -101,7 +101,7 @@ By the end, candidates can explain embeddings as semantic coordinates, calculate
   curl -s -X POST http://localhost:8000/retrieve -H "Content-Type: application/json" -d '{"query": "How many in-office days are required?", "n_results": 2}' | python3 -m json.tool | grep -E "document_id|score"
   curl -s -X POST http://localhost:8000/retrieve -H "Content-Type: application/json" -d '{"query": "How many in-office days are required?", "n_results": 2, "filter": {"document_id": "remote-work-policy"}}' | python3 -m json.tool | grep -E "document_id|score"
   ```
-  **Point out:** Adding the filter guarantees all results originate strictly from the specified document.
+  **Point out:** Adding the filter guarantees all results originate strictly from the specified document. You can also test this visually in the Streamlit RAG Inspector (`http://localhost:8501/04_rag_chat`) using the sidebar **Filter by Policy Document** dropdown.
 - **Ask:**
   - Q: Why not just rely on semantic search to filter by department? — A: Semantic search is fuzzy; a question about "engineering tools" might match sales documents. Hard metadata guarantees isolation.
   - Q: What does ChromaDB's where clause do? — A: Filters the candidate chunks by metadata keys before returning the closest matches.

@@ -9,10 +9,10 @@ Running example: **Meridian Solutions HR Policy Assistant**. Environment: Docker
 
 | # | Module | Core Topics | Live Demos | Hands-on Labs |
 |---|---|---|---|---|
-| **1** | Transformers & Attention | Architecture, Self-Attention formula, BPE tokenization, Context limits | Terminal BPE curl + Streamlit Tokenizer UI (`:3000/01_tokenizer`) | Calculate BPE subwords, inspect token IDs, identify context limits |
+| **1** | Transformers & Attention | Architecture, Self-Attention formula, BPE tokenization, Context limits | Terminal BPE curl + Streamlit Tokenizer UI (`:8501/01_tokenizer`) | Calculate BPE subwords, inspect token IDs, identify context limits |
 | **2** | LLM APIs & Prompts | Chat completions, Temperature, Top-p, System prompts, Few-shot, JSON schemas | API curl completions, Structured JSON mode tests | Write strict enterprise system prompts, enforce JSON output |
-| **3** | Embeddings & Vector DBs | Vector embeddings, Cosine distance math, ChromaDB collections & indexing | Embeddings UI (`:3000/02_embeddings`), ChromaDB queries | Calculate vector cosine similarities, search top-k nearest neighbors |
-| **4** | RAG End-to-End | Chunking strategies, Ingestion, Grounded generation, Abstention, Citations | Chunker UI (`:3000/03_chunker`), RAG Chat UI (`:3000/04_rag_chat`) | Build RAG pipeline: ingest HR doc $\to$ retrieve $\to$ synthesize with citations |
+| **3** | Embeddings & Vector DBs | Vector embeddings, Cosine distance math, ChromaDB collections & indexing | Embeddings UI (`:8501/02_embeddings`), ChromaDB queries | Calculate vector cosine similarities, search top-k nearest neighbors |
+| **4** | RAG End-to-End | Chunking strategies, Ingestion, LangChain LCEL, Query rewriting, Filtering, Citations, Abstention | Chunker UI (`:8501/03_chunker`), RAG Inspector UI (`:8501/04_rag_chat`) | Build RAG pipeline: ingest HR doc $\to$ rewrite/filter $\to$ synthesize with citations |
 | **5** | Fine-Tuning & Evaluation | RAG vs Fine-tuning decision matrix, PEFT/LoRA walkthrough, LLM-as-a-judge | Evaluation UI (`:8501/05_evaluation`), Benchmark report | Walk through LoRA script, evaluate faithfulness and relevance scores |
 
 ---
@@ -49,8 +49,8 @@ Running example: **Meridian Solutions HR Policy Assistant**. Environment: Docker
 1. **Why RAG?:** Overcoming LLM knowledge cutoffs, hallucination mitigation, private data access without retraining.
 2. **Document Chunking Strategies:** Fixed character splitting, Recursive character splitting (respecting paragraphs/sentences), Semantic sentence splitting.
 3. **The Ingestion Pipeline:** Document parsing $\to$ chunking $\to$ embedding $\to$ indexing in ChromaDB.
-4. **Semantic Retrieval:** Query embedding $\to$ cosine similarity search $\to$ metadata filtering $\to$ top-$k$ context assembly.
-5. **Grounded Synthesis & Citations:** Structuring context blocks, prompting for numbered citations (`[1]`, `[2]`), source traceability.
+4. **Semantic Retrieval & Query Rewriting:** Optional LCEL query rewriting $\to$ query embedding $\to$ cosine similarity search $\to$ metadata filtering $\to$ top-$k$ context assembly.
+5. **Grounded Synthesis & Citations:** LangChain LCEL prompt assembly (`RAG_PROMPT | ChatOpenAI | StrOutputParser`), numbered citations (`[1]`, `[2]`), source traceability.
 6. **Abstention & Guardrails:** Establishing similarity thresholds (e.g. $< 0.30$), out-of-domain query detection, preventing hallucinations.
 
 ---

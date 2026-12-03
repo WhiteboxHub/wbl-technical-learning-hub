@@ -5,8 +5,11 @@ pydantic==2.10.2
 python-dotenv==1.0.1
 httpx==0.28.0
 
-# OpenAI
+# OpenAI & LangChain (modular)
 openai==1.57.0
+langchain-core==0.3.25
+langchain-openai==0.2.12
+langchain-chroma==0.1.4
 
 # Vector database
 chromadb==0.5.23

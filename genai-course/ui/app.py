@@ -39,6 +39,6 @@ Navigate through the sidebar pages to test each layer of the GenAI stack:
 1. **01 Tokenizer**: See subword splits, token counts, and context limits live.
 2. **02 Embeddings**: Calculate cosine similarity and plot semantic coordinates.
 3. **03 Chunker**: Compare fixed-size, recursive, and sentence chunking strategies side by side.
-4. **04 RAG Chat**: Ask questions against Meridian Solutions HR policies, observe retrieved chunks, and test abstention.
+4. **04 RAG Chat**: Ask questions against Meridian Solutions HR policies with LangChain LCEL, test query rewriting and metadata filtering, inspect retrieved chunks, and verify abstention.
 5. **05 Evaluation & Fine-Tuning**: Test automated LLM-as-a-Judge scoring (faithfulness & relevance) and explore RAG vs Fine-Tuning trade-offs.
 """)

@@ -14,7 +14,7 @@ Reference guides: `docs/instructor-guide.md` and `docs/class-day-quickstart.md`.
 3. **Configure OpenAI Credentials.** Verify `.env` has a valid `OPENAI_API_KEY=sk-...`.
 4. **Prepare presentation windows.**
    - Screen 1: Slide talking points from `course/modules/NN-*.md`.
-   - Screen 2: Streamlit Visual UI at `http://localhost:3000`.
+   - Screen 2: Streamlit Visual UI at `http://localhost:8501` (alias `http://localhost:3000`).
 
 ---
 
@@ -31,11 +31,11 @@ Reference guides: `docs/instructor-guide.md` and `docs/class-day-quickstart.md`.
 
 | Module | Topic | Live Stack Components | Primary Interface |
 |---|---|---|---|
-| **Module 1** | Transformers & Attention | API `:8000` + UI `:3000` | Tokenizer UI (`/01_tokenizer`) & Terminal curl |
+| **Module 1** | Transformers & Attention | API `:8000` + UI `:8501` | Tokenizer UI (`/01_tokenizer`) & Terminal curl |
 | **Module 2** | LLM APIs & Prompts | API `:8000` | Terminal curl (`/generate`, temperature tests) |
-| **Module 3** | Embeddings & Vector DBs | API `:8000` + ChromaDB `:8001` + UI `:3000` | Embeddings UI (`/02_embeddings`) & `/retrieve` |
-| **Module 4** | RAG End-to-End | Full Stack (`:8000`, `:8001`, `:3000`) | Chunker UI (`/03_chunker`) & RAG Chat UI (`/04_rag_chat`) |
-| **Module 5** | Fine-Tuning & Evaluation | API `:8000` + `api/finetuning/` scripts | Terminal evaluation demo (`/evaluate`) & code walkthrough |
+| **Module 3** | Embeddings & Vector DBs | API `:8000` + ChromaDB `:8001` + UI `:8501` | Embeddings UI (`/02_embeddings`) & `/retrieve` |
+| **Module 4** | RAG End-to-End | Full Stack (`:8000`, `:8001`, `:8501`) | Chunker UI (`/03_chunker`) & RAG Inspector UI (`/04_rag_chat`) |
+| **Module 5** | Fine-Tuning & Evaluation | API `:8000` + UI `:8501` + `api/finetuning/` | Evaluation UI (`/05_evaluation`) & `/evaluate` |
 
 ---
 

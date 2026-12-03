@@ -60,6 +60,8 @@ class GenerateRequest(BaseModel):
     query: str
     n_results: int = 3
     temperature: float | None = None  # None = use env default
+    filter: dict | None = None
+    rewrite_query: bool = False
 
 
 class EvaluateRequest(BaseModel):
@@ -119,19 +121,14 @@ def ingest(req: IngestRequest):
                            int(os.getenv("CHUNK_OVERLAP", 64)))
     if not chunks:
         raise HTTPException(status_code=422, detail="document produced no chunks")
-    texts = [c["text"] for c in chunks]
-    vecs = embeddings.embed(texts)
-    from .vector_store import add_chunks
     meta = {**req.metadata, "document_id": req.document_id}
-    add_chunks(req.document_id, chunks, vecs, meta)
-    return {"document_id": req.document_id, "chunks_stored": len(chunks)}
+    stored = vector_store.add_chunks(req.document_id, chunks, meta)
+    return {"document_id": req.document_id, "chunks_stored": stored}
 
 
 @app.post("/retrieve")
 def retrieve(req: RetrieveRequest):
-    query_vec = embeddings.embed([req.query])[0]
-    from .vector_store import query as vq
-    results = vq(query_vec, req.n_results, req.filter)
+    results = vector_store.similarity_search(req.query, req.n_results, req.filter)
     return {"results": results, "query": req.query}
 
 
@@ -139,7 +136,13 @@ def retrieve(req: RetrieveRequest):
 def generate(req: GenerateRequest):
     temp_override = os.getenv("TEMPERATURE_OVERRIDE", "")
     temperature = float(temp_override) if temp_override else (req.temperature if req.temperature is not None else 0.2)
-    return rag.retrieve_and_generate(req.query, req.n_results, temperature)
+    return rag.retrieve_and_generate(
+        req.query,
+        n_results=req.n_results,
+        temperature=temperature,
+        filter_meta=req.filter,
+        rewrite_query=req.rewrite_query,
+    )
 
 
 @app.get("/documents")

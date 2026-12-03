@@ -26,7 +26,6 @@ def seed_if_empty() -> None:
 
     from .vector_store import get_collection, add_chunks
     from .chunker import chunk
-    from .embeddings import embed
 
     try:
         col = get_collection()
@@ -51,11 +50,9 @@ def seed_if_empty() -> None:
             chunks = chunk(text, "recursive", chunk_size, chunk_overlap)
             if not chunks:
                 continue
-            texts = [c["text"] for c in chunks]
-            vecs = embed(texts)
             meta = {"document_id": doc_id, "source_file": filename}
-            add_chunks(doc_id, chunks, vecs, meta)
-            print(f"Seed: {doc_id} → {len(chunks)} chunks stored.")
+            stored = add_chunks(doc_id, chunks, meta)
+            print(f"Seed: {doc_id} -> {stored} chunks stored.")
         print("Seed: Done.")
     except Exception as exc:
         print(f"Seed: Could not generate embeddings or seed ChromaDB ({exc}). Application will start without pre-seeded documents.")

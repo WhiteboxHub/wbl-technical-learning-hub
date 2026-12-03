@@ -64,7 +64,7 @@ scripts/setup.sh --stop
 | `POST` | `/chunk` | Splits documents using `fixed`, `recursive`, or `sentence` strategies |
 | `POST` | `/ingest` | Chunks, embeds, and stores documents into ChromaDB |
 | `POST` | `/retrieve` | Queries ChromaDB for top-$k$ nearest neighbors by cosine similarity |
-| `POST` | `/generate` | Grounded RAG synthesis with context citations and abstention check |
+| `POST` | `/generate` | Stateless LangChain LCEL RAG synthesis (optional `rewrite_query` and `filter`), citations, and abstention check |
 | `GET` | `/documents` | Lists all indexed policy documents in the vector store |
 | `DELETE` | `/documents/{id}` | Deletes a document and its chunks from ChromaDB |
 | `POST` | `/evaluate` | LLM-as-a-judge scoring for faithfulness, relevance, and groundedness |
@@ -83,11 +83,11 @@ genai-course/
 │   ├── app/
 │   │   ├── main.py                   # FastAPI application & route declarations
 │   │   ├── tokenizer.py              # tiktoken BPE tokenization handler
-│   │   ├── embeddings.py             # OpenAI vector embeddings & cosine similarity
+│   │   ├── embeddings.py             # LangChain OpenAIEmbeddings & cosine similarity
 │   │   ├── chunker.py                # Fixed, recursive, and sentence chunkers
-│   │   ├── vector_store.py           # ChromaDB client, upsert, and query logic
-│   │   ├── rag.py                    # RAG retrieval, synthesis, citations, abstention
-│   │   ├── evaluator.py              # LLM-as-a-judge faithfulness evaluator
+│   │   ├── vector_store.py           # LangChain Chroma wrapper, upsert, and filtered search
+│   │   ├── rag.py                    # Stateless LangChain LCEL RAG (rewrite, retrieve, abstain, cite)
+│   │   ├── evaluator.py              # LLM-as-a-judge via LangChain structured outputs
 │   │   ├── seed.py                   # Auto-ingestion of HR policy documents
 │   │   └── database.py               # In-memory document tracker for UI
 │   ├── finetuning/
@@ -95,9 +95,9 @@ genai-course/
 │   │   ├── train_lora.py             # PEFT/LoRA fine-tuning walkthrough (Phi-2)
 │   │   └── evaluate.py               # Benchmark comparison: base vs fine-tuned
 │   ├── tests/
-│   │   └── test_rag.py               # Pytest suite with mocked completions
+│   │   └── test_rag.py               # Pytest suite with mocked LangChain runnables
 │   ├── Dockerfile                    # API container definition
-│   └── requirements.txt              # FastAPI, tiktoken, openai, chromadb, pytest
+│   └── requirements.txt              # FastAPI, LangChain (core/openai/chroma), tiktoken, pytest
 ├── course/modules/
 │   ├── 01-transformers-and-attention.md
 │   ├── 02-llm-apis-and-prompts.md
@@ -121,7 +121,7 @@ genai-course/
 │   │   ├── 01_tokenizer.py           # Subword tokenizer visualization page
 │   │   ├── 02_embeddings.py          # Vector embedding similarity visualizer
 │   │   ├── 03_chunker.py             # Chunking strategies comparison page
-│   │   ├── 04_rag_chat.py            # Interactive RAG chat with citations
+│   │   ├── 04_rag_chat.py            # RAG Grounding Inspector (query rewrite, filter, citations)
 │   │   └── 05_evaluation.py          # LLM-as-a-judge evaluation & fine-tuning hub
 │   ├── app.py                        # Streamlit homepage and system health
 │   ├── Dockerfile                    # Streamlit UI container definition

@@ -38,14 +38,10 @@ def mock_embedding_1536():
 
 @pytest.fixture
 def mock_openai_embed(mock_embedding_1536):
-    """Mocks openai.embeddings.create call."""
-    with patch("app.embeddings._openai") as mock_openai:
-        mock_data = MagicMock()
-        mock_data.embedding = mock_embedding_1536
-        mock_resp = MagicMock()
-        mock_resp.data = [mock_data]
-        mock_openai.return_value.embeddings.create.return_value = mock_resp
-        yield mock_openai
+    """Mocks LangChain OpenAIEmbeddings.embed_documents call."""
+    with patch("app.embeddings.get_embeddings_model") as mock_get_model:
+        mock_get_model.return_value.embed_documents.return_value = [mock_embedding_1536]
+        yield mock_get_model
 
 
 @pytest.fixture

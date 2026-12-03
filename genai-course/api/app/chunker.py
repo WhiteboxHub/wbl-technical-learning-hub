@@ -107,10 +107,6 @@ def _sentence(text: str, chunk_size: int, chunk_overlap: int) -> list[dict]:
 
 def chunk(text: str, strategy: str = "recursive",
           chunk_size: int = 512, chunk_overlap: int = 64) -> list[dict]:
-    # Allow env overrides (break.sh injects CHUNK_SIZE / CHUNK_OVERLAP)
-    chunk_size = int(os.getenv("CHUNK_SIZE", chunk_size))
-    chunk_overlap = int(os.getenv("CHUNK_OVERLAP", chunk_overlap))
-
     if strategy == "fixed":
         return _fixed(text, chunk_size, chunk_overlap)
     elif strategy == "sentence":
