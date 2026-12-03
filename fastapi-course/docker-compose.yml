@@ -1,0 +1,52 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: student_db
+      MYSQL_USER: fapi_user
+      MYSQL_PASSWORD: fapi_pass
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ufapi_user", "-pfapi_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_NAME: Student Management API
+      ENVIRONMENT: production
+      DEBUG: "false"
+      AUTO_SEED: "true"
+      DATABASE_URL: mysql+pymysql://fapi_user:fapi_pass@db:3306/student_db
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: change-me-in-production-use-a-long-random-string
+      API_KEY: dev-service-api-key
+    ports:
+      - "8000:8000"
+
+volumes:
+  mysql_data:
