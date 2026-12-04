@@ -35,19 +35,28 @@ def _file_sha256(path: Path) -> str:
 
 def _compute_reference_stats(df: pd.DataFrame) -> dict:
     """Capture baseline distributions (bin edges + quantiles) for production drift detection."""
+    rng = np.random.default_rng(42)
     stats = {"n_rows": int(len(df)), "fraud_rate": float(df["is_fraud"].mean()), "features": {}}
     for col in RAW_FEATURES:
         vals = df[col].astype(float).to_numpy()
-        edges = np.unique(np.quantile(vals, np.linspace(0, 1, 11)))
-        if len(edges) < 3:
-            edges = np.linspace(float(vals.min()), float(vals.max()) + 1e-6, 6)
+        unique_vals = np.unique(vals)
+        if len(unique_vals) == 1:
+            edges = np.array([unique_vals[0] - 0.5, unique_vals[0] + 0.5], dtype=float)
+        elif len(unique_vals) == 2:
+            mid = float((unique_vals[0] + unique_vals[1]) / 2.0)
+            edges = np.array([unique_vals[0] - 0.5, mid, unique_vals[1] + 0.5], dtype=float)
+        else:
+            edges = np.unique(np.quantile(vals, np.linspace(0, 1, 11)))
+            if len(edges) < 3:
+                edges = np.linspace(float(vals.min()), float(vals.max()) + 1e-6, 6)
         hist, _ = np.histogram(vals, bins=edges)
+        sample_idx = np.sort(rng.choice(len(vals), size=min(500, len(vals)), replace=False))
         stats["features"][col] = {
             "mean": float(vals.mean()),
             "std": float(vals.std()),
             "edges": [float(x) for x in edges],
-            "expected_pct": [float(max(c, 1) / max(hist.sum(), 1)) for c in hist],
-            "sample": [float(x) for x in vals[:500]],
+            "expected_pct": [float(c / max(hist.sum(), 1)) for c in hist],
+            "sample": [float(x) for x in vals[sample_idx]],
         }
     return stats
 
@@ -70,34 +79,38 @@ def _try_log_mlflow(
         return None
 
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI") or Path("mlruns").resolve().as_uri()
-    mlflow.set_tracking_uri(tracking_uri)
-    mlflow.set_experiment(cfg.get("mlflow", {}).get("experiment_name", "fraud-detection-week2"))
+    try:
+        mlflow.set_tracking_uri(tracking_uri)
+        mlflow.set_experiment(cfg.get("mlflow", {}).get("experiment_name", "fraud-detection-week2"))
 
-    with mlflow.start_run() as run:
-        mlflow.log_params(params)
-        mlflow.log_metrics(metrics)
-        mlflow.set_tag("git_sha", params.get("git_sha", "unknown"))
-        mlflow.set_tag("data_sha256", params.get("data_sha256", "none"))
-        mlflow.log_artifacts(str(artifacts_dir), artifact_path="reports")
-        mlflow.sklearn.log_model(pipeline, artifact_path="model")
+        with mlflow.start_run() as run:
+            mlflow.log_params(params)
+            mlflow.log_metrics(metrics)
+            mlflow.set_tag("git_sha", params.get("git_sha", "unknown"))
+            mlflow.set_tag("data_sha256", params.get("data_sha256", "none"))
+            mlflow.log_artifacts(str(artifacts_dir), artifact_path="reports")
+            mlflow.sklearn.log_model(pipeline, artifact_path="model")
 
-        if register:
-            model_name = cfg.get("mlflow", {}).get("registered_model_name", "fraud-detector")
-            mv = mlflow.register_model(f"runs:/{run.info.run_id}/model", model_name)
-            client = MlflowClient()
-            if promote_stage:
-                # Set alias (MLflow 2.9+/3.x) and transition stage if supported
-                try:
-                    client.set_registered_model_alias(model_name, promote_stage.lower(), mv.version)
-                except Exception:
-                    pass
-                try:
-                    client.transition_model_version_stage(
-                        name=model_name, version=mv.version, stage=promote_stage, archive_existing_versions=True
-                    )
-                except Exception:
-                    pass
-        return run.info.run_id
+            if register:
+                model_name = cfg.get("mlflow", {}).get("registered_model_name", "fraud-detector")
+                mv = mlflow.register_model(f"runs:/{run.info.run_id}/model", model_name)
+                client = MlflowClient()
+                if promote_stage:
+                    # Set alias (MLflow 2.9+/3.x) and transition stage if supported
+                    try:
+                        client.set_registered_model_alias(model_name, promote_stage.lower(), mv.version)
+                    except Exception:
+                        pass
+                    try:
+                        client.transition_model_version_stage(
+                            name=model_name, version=mv.version, stage=promote_stage, archive_existing_versions=True
+                        )
+                    except Exception:
+                        pass
+            return run.info.run_id
+    except Exception as exc:
+        print(f"Warning: MLflow logging skipped ({exc})")
+        return None
 
 
 def train_and_save(
@@ -165,11 +178,12 @@ def train_and_save(
         "data_sha256": _file_sha256(data_path),
     }
 
+    data_version = str(data_cfg.get("version", "v1"))
     artifacts_dir.mkdir(parents=True, exist_ok=True)
     bundle = {
         "pipeline": pipeline,
         "threshold": threshold,
-        "version": f"v1-{logged_params['data_sha256'][:6]}-C{c_val}",
+        "version": f"{data_version}-{logged_params['data_sha256'][:6]}-C{c_val}",
         "params": logged_params,
         "metrics": metrics,
         "features": ENGINEERED_FEATURES,

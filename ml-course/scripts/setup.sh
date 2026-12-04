@@ -18,6 +18,7 @@ if [ "${1:-}" = "--local" ]; then
   pip install -r requirements.txt
   python -m fraud_system.data_gen --version v1 --out data/transactions.csv
   python -m fraud_system.train --data data/transactions.csv --params params.yaml
+  python -m fraud_system.evaluate --metrics artifacts/metrics.json --params params.yaml --out artifacts/eval_report.json
   say "READY (local venv). Start API: uvicorn fraud_system.serve:app --port 8000"
   exit 0
 fi
@@ -35,10 +36,12 @@ step "Starting MLflow (:5000) and Fraud API (:8000)"
 docker compose up --build -d || { say "ERROR: docker compose failed (exit 13)"; exit 13; }
 
 step "Waiting for Fraud API"
+healthy=0
 for _ in $(seq 1 40); do
-  curl -sf http://localhost:8000/health >/dev/null 2>&1 && break
+  if curl -sf http://localhost:8000/health >/dev/null 2>&1; then healthy=1; break; fi
   sleep 2
 done
+[ "$healthy" -eq 1 ] || { say "ERROR: Fraud API failed to become healthy within 80s (exit 12)"; exit 12; }
 
 scripts/smoke.sh || exit 14
 step "READY"

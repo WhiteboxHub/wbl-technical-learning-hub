@@ -28,9 +28,18 @@ def test_predict_valid_and_validation_422(client):
 
 
 def test_rollback_updates_threshold_and_restores(client):
-    r1 = client.post("/v1/rollback", json={"threshold": 0.60, "restore_baseline": True})
+    r1 = client.post("/v1/rollback", json={"threshold": 0.99, "restore_baseline": True})
     assert r1.status_code == 200
-    assert r1.json()["threshold"] == 0.60
+    assert r1.json()["threshold"] == 0.99
+    assert r1.json()["active_version"].endswith("-thr0.99")
+
+    pred = client.post("/v1/predict", json=sample_tx()).json()
+    if not pred["is_fraud"]:
+        assert pred["risk_band"] == "LOW"
+
+    r_no_restore = client.post("/v1/rollback", json={"threshold": 0.60, "restore_baseline": False})
+    assert r_no_restore.status_code == 200
+    assert r_no_restore.json()["active_version"].count("-thr") == 1
 
     r2 = client.post("/v1/rollback", json={"restore_baseline": True})
     assert r2.status_code == 200

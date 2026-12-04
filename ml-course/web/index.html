@@ -37,7 +37,7 @@
     </div>
     <div class="row">
       <a href="/docs" style="color:var(--accent)">Swagger Docs</a>
-      <a href="http://localhost:5000" target="_blank" style="color:var(--accent)">MLflow UI (:5000)</a>
+      <a id="mlflowLink" href="http://localhost:5000" target="_blank" style="color:var(--accent)">MLflow UI (:5000)</a>
     </div>
   </div>
 
@@ -80,6 +80,8 @@
 </main>
 <script>
   const $ = (id) => document.getElementById(id);
+  const host = window.location.hostname || "localhost";
+  $("mlflowLink").href = `${window.location.protocol}//${host}:5000`;
 
   async function refreshDrift() {
     const res = await fetch("/v1/monitor/drift");
@@ -120,6 +122,7 @@
 
   $("simCleanBtn").addEventListener("click", async () => {
     await fetch("/v1/monitor/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n: 80, data_drift: false }) });
+    await fetch("/v1/monitor/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n: 150, data_drift: false }) });
     refreshDrift();
   });
 

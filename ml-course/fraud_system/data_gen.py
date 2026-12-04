@@ -44,7 +44,7 @@ def generate_transactions(
             + 0.012 * np.minimum(distance_from_home_km, 250.0)
             + 1.35 * is_international
             - 0.95 * card_present
-            + 0.65 * ((hour_of_day < 5) | (hour_of_day >= 23)).astype(float)
+            + 0.65 * ((hour_of_day < 6) | (hour_of_day >= 23)).astype(float)
             - 0.0005 * account_age_days
         )
     else:

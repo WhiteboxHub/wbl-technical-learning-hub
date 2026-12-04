@@ -39,6 +39,8 @@ services:
       - ./data:/srv/data
       - ./artifacts:/srv/artifacts
       - ./mlruns:/srv/mlruns
+      - ./mlartifacts:/srv/mlartifacts
+      - ./params.yaml:/srv/params.yaml:ro
       - ./.fault_state.json:/srv/.fault_state.json
     depends_on:
       mlflow:

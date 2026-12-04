@@ -31,6 +31,7 @@ def test_offline_demo_scripts_run_cleanly(tmp_path):
         "demos/wed_01_fastapi_service.py",
         "demos/wed_03_validation_vs_corrupt.py",
         "demos/thu_01_drift_stream.py",
+        "demos/thu_02_monitoring_readout.py",
         "demos/thu_03_alert_tuning.py",
     ]:
         res = subprocess.run([sys.executable, script], capture_output=True, text=True, timeout=30, env=env)

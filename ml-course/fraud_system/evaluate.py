@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import yaml
 
@@ -35,6 +36,7 @@ def main() -> None:
 
     report = evaluate_metrics(args.metrics, args.params, args.out)
     print(json.dumps(report, indent=2))
+    sys.exit(0 if report["passed"] else 1)
 
 
 if __name__ == "__main__":

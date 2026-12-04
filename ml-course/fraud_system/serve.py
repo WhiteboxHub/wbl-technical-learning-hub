@@ -11,14 +11,17 @@ Endpoints:
   GET  /metrics           Prometheus-compatible metrics exposition
 """
 from contextlib import asynccontextmanager
+import copy
 import json
 import os
 from pathlib import Path
+import threading
 import time
 from typing import Literal
 
 import joblib
 import pandas as pd
+import yaml
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -68,18 +71,35 @@ class RollbackIn(BaseModel):
 
 
 _state: dict = {}
+_state_lock = threading.Lock()
+
+
+def _load_monitoring_cfg() -> dict:
+    if PARAMS_PATH.exists():
+        cfg = yaml.safe_load(PARAMS_PATH.read_text(encoding="utf-8")) or {}
+        return cfg.get("monitoring", {}) or {}
+    return {}
 
 
 def _load_bundle_and_monitor() -> None:
-    model_path = ARTIFACTS_DIR / "model.joblib"
-    ref_path = ARTIFACTS_DIR / "reference_stats.json"
-    if not model_path.exists() or not ref_path.exists():
-        train_and_save(data_path=DATA_PATH, params_path=PARAMS_PATH, artifacts_dir=ARTIFACTS_DIR)
-    bundle = joblib.load(model_path)
-    ref_stats = json.loads(ref_path.read_text(encoding="utf-8"))
-    _state["bundle"] = bundle
-    _state["baseline_bundle"] = dict(bundle)
-    _state["monitor"] = DriftMonitor(ref_stats)
+    with _state_lock:
+        model_path = ARTIFACTS_DIR / "model.joblib"
+        ref_path = ARTIFACTS_DIR / "reference_stats.json"
+        if not model_path.exists() or not ref_path.exists():
+            train_and_save(data_path=DATA_PATH, params_path=PARAMS_PATH, artifacts_dir=ARTIFACTS_DIR)
+        bundle = joblib.load(model_path)
+        ref_stats = json.loads(ref_path.read_text(encoding="utf-8"))
+        mon_cfg = _load_monitoring_cfg()
+        _state["bundle"] = bundle
+        _state["baseline_bundle"] = copy.deepcopy(bundle)
+        _state["monitor"] = DriftMonitor(
+            ref_stats,
+            psi_warn=float(mon_cfg.get("psi_warn_threshold", 0.15)),
+            psi_alert=float(mon_cfg.get("psi_alert_threshold", 0.25)),
+            ks_alpha=float(mon_cfg.get("ks_alpha", 0.01)),
+            max_p95_latency_ms=float(mon_cfg.get("max_p95_latency_ms", 200.0)),
+            min_recall_gate=float(mon_cfg.get("min_recall_gate", 0.70)),
+        )
 
 
 def _active_fault() -> dict:
@@ -160,7 +180,7 @@ def predict(tx: TransactionIn):
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     _state["monitor"].record_prediction(raw, prob, int(is_fraud), latency_ms)
-    band = "HIGH" if prob >= 0.7 else ("MEDIUM" if prob >= threshold else "LOW")
+    band = "HIGH" if prob >= max(0.7, threshold) else ("MEDIUM" if prob >= threshold else "LOW")
     return PredictionOut(
         is_fraud=is_fraud,
         fraud_probability=round(prob, 4),
@@ -175,12 +195,14 @@ def predict(tx: TransactionIn):
 def rollback(req: RollbackIn):
     if "bundle" not in _state:
         _load_bundle_and_monitor()
-    if req.restore_baseline:
-        _state["bundle"] = dict(_state["baseline_bundle"])
-    if req.threshold is not None:
-        _state["bundle"]["threshold"] = float(req.threshold)
-        _state["bundle"]["version"] = _state["baseline_bundle"]["version"] + f"-thr{req.threshold}"
-    return {"status": "rolled_back", "active_version": _state["bundle"]["version"], "threshold": _state["bundle"]["threshold"]}
+    with _state_lock:
+        if req.restore_baseline:
+            _state["bundle"] = copy.deepcopy(_state["baseline_bundle"])
+        if req.threshold is not None:
+            _state["bundle"]["threshold"] = float(req.threshold)
+            base_ver = _state["bundle"]["version"].split("-thr")[0]
+            _state["bundle"]["version"] = f"{base_ver}-thr{req.threshold}"
+        return {"status": "rolled_back", "active_version": _state["bundle"]["version"], "threshold": _state["bundle"]["threshold"]}
 
 
 @app.get("/v1/monitor/drift")
@@ -196,11 +218,14 @@ def simulate_stream(req: SimulateIn):
         _load_bundle_and_monitor()
     df = generate_transactions(n_rows=req.n, seed=req.seed, data_drift=req.data_drift, concept_drift=req.concept_drift)
     bundle = _state["bundle"]
+    t0 = time.perf_counter()
     X = engineer_features(df)
     probs = bundle["pipeline"].predict_proba(X)[:, 1]
+    per_row_ms = round(max((time.perf_counter() - t0) * 1000.0 / max(len(df), 1), 0.01), 2)
     thr = float(bundle["threshold"])
     for row, prob in zip(df.to_dict(orient="records"), probs):
-        _state["monitor"].record_prediction(row, float(prob), int(prob >= thr), latency_ms=4.5)
+        actual = int(row["is_fraud"]) if "is_fraud" in row else None
+        _state["monitor"].record_prediction(row, float(prob), int(prob >= thr), latency_ms=per_row_ms, actual=actual)
     return _state["monitor"].summary()
 
 
