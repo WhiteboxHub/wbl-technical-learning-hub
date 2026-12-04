@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet("data-drift","concept-drift","bad-schema","latency-spike")][string]$Fault,
+    [Parameter(Mandatory=$true)][ValidateSet("data-drift","concept-drift","bad-schema","latency-spike","bad-threshold")][string]$Fault,
     [string]$Base = "http://localhost:8000"
 )
 Set-Location (Split-Path -Parent $PSScriptRoot)

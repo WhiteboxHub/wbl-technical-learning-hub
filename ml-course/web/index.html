@@ -33,11 +33,13 @@
   <div class="row" style="justify-content:space-between">
     <div>
       <h1>Fraud Detection MLOps Console</h1>
-      <small style="color:var(--muted)">Week 2 PM — Tracking, Serving, Monitoring &amp; Drift Detection</small>
+      <small style="color:var(--muted)">Tracking, Versioning, FastAPI Serving, Monitoring &amp; Drift Detection</small>
     </div>
     <div class="row">
+      <small id="modelBadge" style="color:var(--muted)"></small>
       <a href="/docs" style="color:var(--accent)">Swagger Docs</a>
       <a id="mlflowLink" href="http://localhost:5000" target="_blank" style="color:var(--accent)">MLflow UI (:5000)</a>
+      <a id="promLink" href="http://localhost:9090" target="_blank" style="color:var(--accent)">Prometheus (:9090)</a>
     </div>
   </div>
 
@@ -67,6 +69,8 @@
         <span id="statusBadge" class="badge HEALTHY">HEALTHY</span>
         <button id="simCleanBtn" type="button">Simulate Clean Batch</button>
         <button id="simDriftBtn" type="button" class="danger">Inject Data Drift</button>
+        <button id="simConceptBtn" type="button" class="danger">Inject Concept Drift</button>
+        <button id="rollbackBtn" type="button">Rollback Baseline</button>
         <button id="resetBtn" type="button">Reset</button>
       </div>
       <p id="metricsLine" style="color:var(--muted); margin:10px 0 4px">Loading...</p>
@@ -82,13 +86,22 @@
   const $ = (id) => document.getElementById(id);
   const host = window.location.hostname || "localhost";
   $("mlflowLink").href = `${window.location.protocol}//${host}:5000`;
+  $("promLink").href = `${window.location.protocol}//${host}:9090`;
+
+  async function refreshModelInfo() {
+    try {
+      const info = await (await fetch("/v1/model-info")).json();
+      $("modelBadge").textContent = `Model: ${info.model_version} (thr=${info.threshold})`;
+    } catch {}
+  }
 
   async function refreshDrift() {
     const res = await fetch("/v1/monitor/drift");
     const d = await res.json();
     $("statusBadge").textContent = d.overall_status;
     $("statusBadge").className = "badge " + d.overall_status;
-    $("metricsLine").textContent = `Requests: ${d.total_requests} | p95: ${d.latency_p95_ms} ms | Live Fraud Rate: ${(d.live_fraud_rate * 100).toFixed(1)}% | Max PSI: ${d.max_psi}`;
+    const recTxt = d.live_recall !== null && d.live_recall !== undefined ? ` | Recall: ${(d.live_recall * 100).toFixed(1)}%` : "";
+    $("metricsLine").textContent = `Requests: ${d.total_requests} | Errors: ${d.total_errors} | p95: ${d.latency_p95_ms} ms | Fraud Rate: ${(d.live_fraud_rate * 100).toFixed(1)}%${recTxt} | Max PSI: ${d.max_psi}`;
     $("alertsBox").textContent = d.alerts.length ? d.alerts.join(" • ") : "";
     const tbody = $("driftRows");
     tbody.replaceChildren();
@@ -131,11 +144,23 @@
     refreshDrift();
   });
 
+  $("simConceptBtn").addEventListener("click", async () => {
+    await fetch("/v1/monitor/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n: 120, data_drift: false, concept_drift: true, seed: 303 }) });
+    refreshDrift();
+  });
+
+  $("rollbackBtn").addEventListener("click", async () => {
+    const r = await fetch("/v1/rollback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ restore_baseline: true }) });
+    $("predOut").textContent = `HTTP ${r.status}\n` + JSON.stringify(await r.json(), null, 2);
+    refreshModelInfo();
+  });
+
   $("resetBtn").addEventListener("click", async () => {
     await fetch("/v1/monitor/reset", { method: "POST" });
     refreshDrift();
   });
 
+  refreshModelInfo();
   refreshDrift();
 </script>
 </body>

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fraud-mlops-course"
 version = "0.1.0"
-description = "Week 2 PM Production ML & Fraud Detection MLOps Course"
+description = "Production ML & Fraud Detection MLOps Course"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]

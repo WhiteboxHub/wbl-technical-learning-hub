@@ -1,4 +1,4 @@
-"""Tuesday Demo 1: Version a dataset with DVC and roll it back byte-for-byte.
+"""Module 2 Demo 1: Version a dataset with DVC and roll it back byte-for-byte.
 
 Creates an isolated sandbox folder in /tmp (or %TEMP%), initializes Git + DVC,
 commits dataset v1, updates to v2, and rolls back to v1 proving exact byte hash match.
@@ -33,7 +33,7 @@ def main() -> None:
     parser.add_argument("--rows-v2", type=int, default=2500, help="Live variation: change v2 row count")
     args = parser.parse_args()
 
-    print("\n=== TUESDAY DEMO 1: DVC DATA VERSIONING & ROLLBACK ===")
+    print("\n=== MODULE 2 DEMO 1: DVC DATA VERSIONING & ROLLBACK ===")
     if importlib.util.find_spec("dvc") is None:
         print("DVC is not installed in this Python env. Run inside Docker or install `dvc` via requirements.txt.")
         return

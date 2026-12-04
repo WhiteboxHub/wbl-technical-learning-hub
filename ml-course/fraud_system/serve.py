@@ -1,14 +1,15 @@
-"""FastAPI serving service for the Fraud Detection model (Wed + Thu + Fri).
+"""FastAPI serving service for the Fraud Detection MLOps system.
 
 Endpoints:
-  GET  /health            liveness + active model version
-  POST /v1/predict        validated real-time fraud scoring
-  GET  /v1/model-info     active model params, metrics, and rollback history
-  POST /v1/rollback       switch back to baseline model or custom threshold
-  GET  /v1/monitor/drift  live PSI / KS drift report + latency & alert status
+  GET  /health               liveness + active model version
+  POST /v1/predict           validated real-time fraud scoring
+  POST /v1/feedback          score + record delayed ground-truth label for concept drift
+  GET  /v1/model-info        active model params, metrics, and rollback state
+  POST /v1/rollback          switch back to baseline model or custom threshold
+  GET  /v1/monitor/drift     live PSI / KS drift report + latency & alert status
   POST /v1/monitor/simulate  generate clean or drifted live transactions for demoing
-  POST /v1/monitor/reset  clear monitoring sliding window
-  GET  /metrics           Prometheus-compatible metrics exposition
+  POST /v1/monitor/reset     clear monitoring sliding window
+  GET  /metrics              Prometheus-compatible metrics exposition
 """
 from contextlib import asynccontextmanager
 import copy
@@ -56,6 +57,10 @@ class PredictionOut(BaseModel):
     risk_band: str
     model_version: str
     latency_ms: float
+
+
+class FeedbackIn(TransactionIn):
+    actual_is_fraud: Literal[0, 1] = Field(description="Confirmed ground-truth label (1=fraud, 0=legit)")
 
 
 class SimulateIn(BaseModel):
@@ -175,7 +180,7 @@ def predict(tx: TransactionIn):
 
     X = engineer_features(pd.DataFrame([raw]))
     prob = float(bundle["pipeline"].predict_proba(X)[0, 1])
-    threshold = float(bundle["threshold"])
+    threshold = 0.99 if fault.get("fault") == "bad-threshold" else float(bundle["threshold"])
     is_fraud = prob >= threshold
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
@@ -189,6 +194,31 @@ def predict(tx: TransactionIn):
         model_version=bundle["version"],
         latency_ms=latency_ms,
     )
+
+
+@app.post("/v1/feedback")
+def record_feedback(item: FeedbackIn):
+    """Score a transaction and attach delayed ground truth to track live recall / concept drift."""
+    if "bundle" not in _state:
+        _load_bundle_and_monitor()
+    bundle = _state["bundle"]
+    raw = item.model_dump(exclude={"actual_is_fraud"})
+    t0 = time.perf_counter()
+    X = engineer_features(pd.DataFrame([raw]))
+    prob = float(bundle["pipeline"].predict_proba(X)[0, 1])
+    thr = float(bundle["threshold"])
+    pred = int(prob >= thr)
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    _state["monitor"].record_prediction(raw, prob, pred, latency_ms, actual=item.actual_is_fraud)
+    summary = _state["monitor"].summary()
+    return {
+        "recorded": True,
+        "predicted_fraud": bool(pred),
+        "actual_is_fraud": bool(item.actual_is_fraud),
+        "fraud_probability": round(prob, 4),
+        "live_recall": summary["live_recall"],
+        "overall_status": summary["overall_status"],
+    }
 
 
 @app.post("/v1/rollback")

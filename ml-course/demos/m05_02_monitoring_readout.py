@@ -1,4 +1,4 @@
-"""Thursday Demo 2: Monitoring readout (inputs, outputs, latency, drift) via API.
+"""Module 5 Demo 2: Monitoring readout (inputs, outputs, latency, drift) via API.
 
 Live variation: --concept-drift to show fraud rate & performance shifting even when inputs look calmer.
 """
@@ -21,7 +21,7 @@ def main() -> None:
 
     use_data_drift = (not args.concept_drift) if args.data_drift is None else args.data_drift
 
-    print("\n=== THURSDAY DEMO 2: MONITORING READOUT ===")
+    print("\n=== MODULE 5 DEMO 2: MONITORING READOUT ===")
     with TestClient(app) as client:
         client.post("/v1/monitor/reset")
         report = client.post(

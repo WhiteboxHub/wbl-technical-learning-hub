@@ -1,4 +1,4 @@
-"""Monday Demo 3: Model Registry promotion from Staging to Production.
+"""Module 1 Demo 3: Model Registry promotion from Staging to Production.
 
 Registers a Fraud Detection model in MLflow Registry and walks through Staging -> Production
 with lineage metadata. Live variation: --stage Staging to hold before Production.
@@ -17,7 +17,7 @@ def main() -> None:
     parser.add_argument("--stage", choices=["Staging", "Production"], default="Production")
     args = parser.parse_args()
 
-    print("\n=== MONDAY DEMO 3: MODEL REGISTRY PROMOTION ===")
+    print("\n=== MODULE 1 DEMO 3: MODEL REGISTRY PROMOTION ===")
     res = train_and_save(
         Path("data/transactions.csv"),
         Path("params.yaml"),

@@ -1,4 +1,4 @@
-"""Monday Demo 2: MLflow tracking on real Fraud Detection runs.
+"""Module 1 Demo 2: MLflow tracking on real Fraud Detection runs.
 
 Logs two runs (different C / threshold) with params, metrics, and artifacts so the
 class can compare them side by side in the MLflow UI or terminal.
@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--threshold", type=float, default=0.35, help="Live variation: try 0.20 vs 0.60")
     args = parser.parse_args()
 
-    print("\n=== MONDAY DEMO 2: MLFLOW EXPERIMENT TRACKING ===")
+    print("\n=== MODULE 1 DEMO 2: MLFLOW EXPERIMENT TRACKING ===")
     r1 = train_and_save(Path("data/transactions.csv"), Path("params.yaml"), c_override=args.c1, threshold_override=args.threshold)
     r2 = train_and_save(Path("data/transactions.csv"), Path("params.yaml"), c_override=args.c2, threshold_override=args.threshold)
 

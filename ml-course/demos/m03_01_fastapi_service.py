@@ -1,4 +1,4 @@
-"""Wednesday Demo 1: Baseline Fraud model wrapped in FastAPI (in-process TestClient).
+"""Module 3 Demo 1: Baseline Fraud model wrapped in FastAPI (in-process TestClient).
 
 Live variation: pass --amount 4500 --risk 0.92 to test a high-risk transaction.
 """
@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--risk", type=float, default=0.18)
     args = parser.parse_args()
 
-    print("\n=== WEDNESDAY DEMO 1: FASTAPI MODEL SERVICE ===")
+    print("\n=== MODULE 3 DEMO 1: FASTAPI MODEL SERVICE ===")
     payload = {
         "amount": args.amount,
         "hour_of_day": 14,

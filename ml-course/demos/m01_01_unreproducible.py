@@ -1,4 +1,4 @@
-"""Monday Demo 1: The unreproducible experiment.
+"""Module 1 Demo 1: The unreproducible experiment.
 
 Runs training WITHOUT fixed seeds, WITHOUT logged split/parameters, and compares
 two consecutive runs. Live variation: pass --fix-seed 42 to show seed control.
@@ -43,8 +43,8 @@ def main() -> None:
     parser.add_argument("--fix-seed", type=int, default=None, help="Live variation: set a fixed seed (e.g. 42)")
     args = parser.parse_args()
 
-    print("\n=== MONDAY DEMO 1: THE LAB NOTEBOOK PROBLEM ===")
-    run_untracked("Run A (Tuesday)", args.fix_seed)
+    print("\n=== MODULE 1 DEMO 1: THE LAB NOTEBOOK PROBLEM ===")
+    run_untracked("Run A (Initial)", args.fix_seed)
     run_untracked("Run B (Rerun!) ", args.fix_seed)
     if args.fix_seed is None:
         print("RESULT: Numbers shifted and NOBODY recorded params, seed, or data version!")

@@ -1,4 +1,4 @@
-"""Wednesday Demo 3: Malformed input rejected by Pydantic (422) vs valid prediction (200).
+"""Module 3 Demo 3: Malformed input rejected by Pydantic (422) vs valid prediction (200).
 
 Shows why schema validation prevents silent model corruption.
 Live variation: --amount -50 (negative money) vs --amount 120.
@@ -19,7 +19,7 @@ def main() -> None:
     parser.add_argument("--amount", type=float, default=-50.0, help="Live variation: try 120.0 vs -50.0")
     args = parser.parse_args()
 
-    print("\n=== WEDNESDAY DEMO 3: VALIDATION BOUNDARY (422 VS 200) ===")
+    print("\n=== MODULE 3 DEMO 3: VALIDATION BOUNDARY (422 VS 200) ===")
     bad_payload = {
         "amount": args.amount,
         "hour_of_day": 27,  # invalid hour

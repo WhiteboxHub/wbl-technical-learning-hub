@@ -1,4 +1,4 @@
-"""Tuesday Demo 2: Two-stage DVC pipeline reproduced incrementally (`dvc repro`).
+"""Module 2 Demo 2: Two-stage DVC pipeline reproduced incrementally (`dvc repro`).
 
 Demonstrates how `dvc repro` skips unchanged upstream stages and only reruns
 downstream stages when a parameter changes.
@@ -26,7 +26,7 @@ def main() -> None:
                         help="Live variation: choose which stage config changes")
     args = parser.parse_args()
 
-    print("\n=== TUESDAY DEMO 2: DVC PIPELINE INCREMENTAL REPRO ===")
+    print("\n=== MODULE 2 DEMO 2: DVC PIPELINE INCREMENTAL REPRO ===")
     if importlib.util.find_spec("dvc") is None:
         print("DVC is not installed in this Python env. Run inside Docker or install `dvc` via requirements.txt.")
         return

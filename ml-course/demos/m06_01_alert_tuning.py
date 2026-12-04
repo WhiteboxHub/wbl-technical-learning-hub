@@ -1,4 +1,4 @@
-"""Thursday Demo 3: Alert storm tuned from noisy (every tiny blip) to 3 actionable alerts.
+"""Module 6 Demo 1: Alert storm tuned from noisy (every tiny blip) to 3 actionable alerts.
 
 Live variation: --mode noisy vs --mode tuned.
 """
@@ -35,7 +35,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=["noisy", "tuned"], default="noisy", help="Live variation: noisy vs tuned")
     args = parser.parse_args()
 
-    print("\n=== THURSDAY DEMO 3: ALERT TUNING (NOISE VS SIGNAL) ===")
+    print("\n=== MODULE 6 DEMO 1: ALERT TUNING (NOISE VS SIGNAL) ===")
     alerts = evaluate_alerts(args.mode)
     print(f"Mode={args.mode.upper()} | Total alerts fired: {len(alerts)}")
     for line in alerts[:6]:

@@ -1,4 +1,4 @@
-"""Tuesday Demo 3: Solving the silent-edit mystery with data hashes & lineage.
+"""Module 2 Demo 3: Solving the silent-edit mystery with data hashes & lineage.
 
 Shows what happens when a CSV is silently modified between training runs and how
 comparing data SHA-256 + metrics proves the dataset changed underneath the code.
@@ -21,7 +21,7 @@ def main() -> None:
     parser.add_argument("--no-edit", dest="silent_edit", action="store_false", help="Live variation: keep clean data")
     args = parser.parse_args()
 
-    print("\n=== TUESDAY DEMO 3: THE SILENT-EDIT MYSTERY ===")
+    print("\n=== MODULE 2 DEMO 3: THE SILENT-EDIT MYSTERY ===")
     with tempfile.TemporaryDirectory(prefix="lineage_demo_") as tmp:
         root = Path(tmp)
         csv_path = root / "transactions.csv"

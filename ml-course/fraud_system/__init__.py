@@ -1,1 +1,1 @@
-"""Production ML Week 2 PM — Fraud Detection MLOps package."""
+"""Production ML & Fraud Detection MLOps package."""

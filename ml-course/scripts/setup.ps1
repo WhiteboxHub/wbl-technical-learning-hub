@@ -1,4 +1,4 @@
-# PowerShell setup script for Week 2 PM Production ML course (Windows)
+# PowerShell setup script for Production ML & Fraud Detection MLOps course (Windows)
 param(
     [switch]$Local,
     [switch]$Stop
@@ -20,7 +20,7 @@ if ($Local) {
     python -m fraud_system.data_gen --version v1 --out data/transactions.csv
     python -m fraud_system.train --data data/transactions.csv --params params.yaml
     python -m fraud_system.evaluate --metrics artifacts/metrics.json --params params.yaml --out artifacts/eval_report.json
-    Write-Host "READY (local venv). Start API: uvicorn fraud_system.serve:app --port 8000" -ForegroundColor Green
+    Write-Host "READY (local venv). Activate: .\.venv\Scripts\Activate.ps1 | Test: pytest tests/ -v | Start API: uvicorn fraud_system.serve:app --port 8000" -ForegroundColor Green
     exit 0
 }
 

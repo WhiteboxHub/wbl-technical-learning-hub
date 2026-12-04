@@ -46,6 +46,16 @@ def test_rollback_updates_threshold_and_restores(client):
     assert r2.json()["threshold"] == 0.35
 
 
+def test_feedback_endpoint_records_ground_truth(client):
+    client.post("/v1/monitor/reset")
+    r = client.post("/v1/feedback", json=sample_tx(actual_is_fraud=1))
+    assert r.status_code == 200
+    body = r.json()
+    assert body["recorded"] is True
+    assert body["actual_is_fraud"] is True
+    assert body["live_recall"] is not None
+
+
 def test_prometheus_metrics_endpoint(client):
     client.post("/v1/predict", json=sample_tx())
     m = client.get("/metrics")

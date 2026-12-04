@@ -11,7 +11,7 @@ model:
   threshold: 0.35
 
 mlflow:
-  experiment_name: fraud-detection-week2
+  experiment_name: fraud-detection-mlops
   registered_model_name: fraud-detector
 
 monitoring:

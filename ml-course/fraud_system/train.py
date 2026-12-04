@@ -81,7 +81,7 @@ def _try_log_mlflow(
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI") or Path("mlruns").resolve().as_uri()
     try:
         mlflow.set_tracking_uri(tracking_uri)
-        mlflow.set_experiment(cfg.get("mlflow", {}).get("experiment_name", "fraud-detection-week2"))
+        mlflow.set_experiment(cfg.get("mlflow", {}).get("experiment_name", "fraud-detection-mlops"))
 
         with mlflow.start_run() as run:
             mlflow.log_params(params)

@@ -1,27 +1,18 @@
-# Production ML & MLOps — Week 2 PM Course
+# Production ML & MLOps (Fraud Detection) — Course Repo
 
-Running example: **Fraud Detection System** — built step by step from an untracked experiment (Monday) to a DVC-versioned, MLflow-tracked, Dockerized FastAPI service with live PSI/KS drift detection (Friday template build).
+Running example: a **Credit-Card Fraud Detection System** (`fraud_system/`), built end to end from experiment tracking (MLflow) and data/pipeline versioning (DVC) to containerized serving (FastAPI + Docker), CI/CD promotion gates, live PSI/KS drift monitoring, and fault diagnosis.
 
-## Guides & Curriculum
+## Guides
+- [Class-day quick start](docs/class-day-quickstart.md) — 5-minute instructor checklist
 - [Instructor Steps](instructor-steps.md) — Before/during/after class runbook & co-pilot controls
-- [Course Table of Contents](docs/course-toc.md) — Week 2 PM syllabus & slide mapping to the 222-page `MLops` deck
-- [Class-Day Quick Start](docs/class-day-quickstart.md) — 5-minute instructor checklist
-- [Instructor Guide](docs/instructor-guide.md) — Mon–Fri cadence, story anchors, `5A–5D` prompts, troubleshooting
-- [Student Guide](docs/student-guide.md) — Local setup (Win/Mac/Linux), Evening Rhythm, Fraud API reference, Self-Test
-- [Candidate Prompts](course/candidate-prompts.md) — Copy-paste Tutor, Practice, Coding, Quiz & Daily Report prompts
+- [Instructor Guide](docs/instructor-guide.md) — course cadence, module beats, known API facts, troubleshooting
+- [Student Guide](docs/student-guide.md) — laptop setup, Fraud API reference, cheat sheet, starter exercise
+- [Course Table of Contents](docs/course-toc.md) — 6 topic modules & slide alignment to the 222-page `MLops` deck
+- [Candidate Prompts](course/candidate-prompts.md) — copy-paste Tutor, Practice, Coding & Quiz prompts per module
 
 ## Start the Stack
 
-### Option A: Local Python (fastest for Mon/Tue/demos)
-```bash
-# Windows PowerShell:
-powershell -File scripts/setup.ps1 -Local
-
-# macOS / Linux / Git Bash:
-bash scripts/setup.sh --local
-```
-
-### Option B: Docker Compose (MLflow UI `:5000` + Fraud API `:8000`)
+### Option A: Docker Compose (MLflow UI `:5000` + Fraud API `:8000`)
 ```bash
 # macOS / Linux / Git Bash:
 bash scripts/setup.sh
@@ -30,46 +21,67 @@ bash scripts/setup.sh
 powershell -File scripts/setup.ps1
 ```
 
+### Option B: Local Python `.venv` (no Docker)
+```bash
+# macOS / Linux / Git Bash:
+bash scripts/setup.sh --local
+
+# Windows PowerShell:
+powershell -File scripts/setup.ps1 -Local
+```
+
 Optional Prometheus monitoring (`:9090`):
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
 ```
 
-- **Fraud Console & Dashboard:** [http://localhost:8000](http://localhost:8000)
-- **Swagger API Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
-- **MLflow Tracking & Registry UI:** [http://localhost:5000](http://localhost:5000)
+- **Fraud Console & Dashboard:** http://localhost:8000
+- **Swagger UI:** http://localhost:8000/docs
+- **MLflow Tracking & Registry UI:** http://localhost:5000
+- **Prometheus (optional):** http://localhost:9090
 
-Run the test suite:
-```bash
-pytest tests/ -v
-```
+Run the test suite: `pytest tests/ -v`
+Reset faults & monitoring window: `bash scripts/fix.sh` (or `powershell -File scripts/fix.ps1`)
+Stop Docker stack: `bash scripts/setup.sh --stop` (or `powershell -File scripts/setup.ps1 -Stop`)
 
-## Week 2 PM Schedule & Demo Programs
+## Endpoints (`fraud_system/serve.py`)
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/` | Fraud Detection & Live Drift Console (`web/index.html`) |
+| `GET` | `/health` | Liveness + active `model_version` (`503` under `bad-schema`) |
+| `GET` | `/v1/model-info` | Active `model_version`, `threshold`, `params`, `metrics`, `features` |
+| `POST` | `/v1/predict` | Validated real-time fraud scoring (`200` or `422`) |
+| `POST` | `/v1/feedback` | Score + attach delayed ground-truth `actual_is_fraud` for live recall |
+| `POST` | `/v1/rollback` | Update `threshold` or restore baseline bundle (`restore_baseline: true`) |
+| `GET` | `/v1/monitor/drift` | Live PSI, KS p-value, p50/p95 latency, error rate, recall, alerts |
+| `POST` | `/v1/monitor/simulate` | Simulate clean, `data_drift`, or `concept_drift` traffic |
+| `POST` | `/v1/monitor/reset` | Clear monitoring sliding window |
+| `GET` | `/metrics` | Prometheus text metrics (`fraud_requests_total`, `fraud_max_psi`, etc.) |
 
-| Day | Topic & Story Anchor | Module File | Runnable Demos (`demos/`) |
+## Modules (Topic-Based)
+| # | Module | Story Anchor | Module File |
 |---|---|---|---|
-| **Monday** | ML Lifecycle + MLflow (*The lab notebook*) | [01-monday](course/modules/01-monday-ml-lifecycle-mlflow.md) | `mon_01_unreproducible.py`, `mon_02_mlflow_tracking.py`, `mon_03_registry_promotion.py` |
-| **Tuesday** | DVC + Data & Pipeline Versioning (*The time machine for data*) | [02-tuesday](course/modules/02-tuesday-dvc-versioning.md) | `tue_01_dvc_version_rollback.py`, `tue_02_dvc_pipeline_repro.py`, `tue_03_silent_edit_lineage.py` |
-| **Wednesday** | Model Deployment: FastAPI + Docker (*The restaurant opens*) | [03-wednesday](course/modules/03-wednesday-deployment-fastapi-docker.md) | `wed_01_fastapi_service.py`, `wed_02_docker_predict.py`, `wed_03_validation_vs_corrupt.py` |
-| **Thursday** | Monitoring + Drift Detection (*The lighthouse keeper*) | [04-thursday](course/modules/04-thursday-monitoring-drift.md) | `thu_01_drift_stream.py`, `thu_02_monitoring_readout.py`, `thu_03_alert_tuning.py` |
-| **Friday** | Worked Template Build: Fraud Detection (*All 4 anchors*) | [05-friday](course/modules/05-friday-fraud-template-build.md) | Full pipeline (`dvc.yaml` + `fraud_system/` + `break`/`fix` live demo) |
-| **Weekend** | No class — Instructor follow-up & self-test | [06-weekend](course/modules/06-weekend-followup-selftest.md) | Closed-book self-test + optional agent catch-up |
+| 1 | ML Lifecycle, Tracking & Registry (MLflow) | *The lab notebook* | [01-ml-lifecycle-and-mlflow.md](course/modules/01-ml-lifecycle-and-mlflow.md) |
+| 2 | Data Versioning, Feature Parity & DVC Pipelines | *The time machine for data* | [02-data-and-pipeline-versioning.md](course/modules/02-data-and-pipeline-versioning.md) |
+| 3 | Model Deployment: FastAPI, Validation & Docker | *The restaurant opens* | [03-model-deployment-fastapi-docker.md](course/modules/03-model-deployment-fastapi-docker.md) |
+| 4 | Evaluation Gates, CI/CD, Registry Serving & Safe Rollback | *Automated gate & reverse gear* | [04-cicd-registry-serving-and-rollback.md](course/modules/04-cicd-registry-serving-and-rollback.md) |
+| 5 | Production Monitoring, Data Drift & Concept Drift | *The lighthouse keeper* | [05-monitoring-and-drift-detection.md](course/modules/05-monitoring-and-drift-detection.md) |
+| 6 | Alerting, Retraining Triggers & Fraud System Capstone | *All anchors wired together* | [06-alerting-retraining-and-capstone.md](course/modules/06-alerting-retraining-and-capstone.md) |
 
 ## Layout
 ```
 ml-course/
-├── fraud_system/        # Production Fraud Detection template (data_gen, features, train, evaluate, monitor, serve)
-├── demos/               # 12 <2-min runnable class demos (mon_01..thu_03) with live variation flags
-├── tests/               # Automated pytest suite (features, FastAPI serving, drift detection, fault injection)
-├── course/modules/      # Mon–Fri instructor playbooks + Weekend follow-up (fixed order + 5A–5D)
-├── course/candidate-prompts.md  # Mon–Fri candidate evening rhythm & agent prompts
+├── fraud_system/        # Production Fraud Detection package (data_gen, features, train, evaluate, monitor, serve)
+├── demos/               # 12 <2-min runnable class demos (m01_01..m06_01) with live variation flags
+├── tests/               # Automated pytest suite (15 tests across features, serving, drift, faults)
+├── postman/             # Postman collection for the Fraud API (Modules 3–5)
+├── course/modules/      # 6 beat-by-beat instructor teaching scripts + candidate-prompts.md
 ├── docs/                # Instructor guide, student guide, quickstart, course-toc
 ├── scripts/             # Cross-platform setup, smoke, break, fix (.sh + .ps1)
 ├── web/                 # Fraud Detection & Live Drift browser console
-├── monitoring/          # Prometheus scrape config
-├── .claude/skills/      # setup-ml-class, teach-ml-class, setup-candidate, practice-ml
+├── monitoring/          # Prometheus scrape & alert rules config
+├── .claude/skills/      # setup-ml-class, teach-ml-class (instructors); setup-candidate, practice-ml (candidates)
 ├── ../.github/workflows/# GitHub Actions CI workflow (ml-course-ci.yml)
-├── dvc.yaml / params.yaml
-├── Dockerfile / docker-compose.yml / docker-compose.monitoring.yml
-└── requirements.txt / pyproject.toml
+├── dvc.yaml / params.yaml / dvc.lock
+└── Dockerfile / docker-compose.yml / docker-compose.monitoring.yml
 ```

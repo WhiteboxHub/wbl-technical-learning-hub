@@ -1,0 +1,34 @@
+groups:
+  - name: fraud_mlops_alerts
+    rules:
+      - alert: FraudApiDown
+        expr: up{job="fraud-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Fraud API target is unreachable"
+
+      - alert: HighPredictionLatencyP95
+        expr: fraud_latency_p95_ms > 200
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Fraud API p95 latency exceeded 200ms"
+
+      - alert: DataDriftAlert
+        expr: fraud_max_psi >= 0.25
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature data drift detected (max PSI >= 0.25)"
+
+      - alert: HighPredictionErrorRate
+        expr: fraud_errors_total > 0 and (fraud_errors_total / clamp_min(fraud_requests_total, 1)) > 0.05
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prediction error rate exceeded 5%"

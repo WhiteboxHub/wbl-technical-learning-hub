@@ -1,4 +1,4 @@
-"""Wednesday Demo 2: Call the live Dockerized Fraud API over HTTP.
+"""Module 3 Demo 2: Call the live Dockerized Fraud API over HTTP.
 
 Live variation: --url http://localhost:8000 and --amount 3200.
 """
@@ -13,7 +13,7 @@ def main() -> None:
     parser.add_argument("--low-risk", action="store_true", help="Send a clean daytime domestic card-present transaction")
     args = parser.parse_args()
 
-    print("\n=== WEDNESDAY DEMO 2: LIVE CONTAINER PREDICTION ===")
+    print("\n=== MODULE 3 DEMO 2: LIVE CONTAINER PREDICTION ===")
     if args.low_risk:
         tx = {
             "amount": 25.0 if args.amount == 2400.0 else args.amount,

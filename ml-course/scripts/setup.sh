@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command setup for Week 2 PM Production ML course.
+# One-command setup for Production ML & Fraud Detection MLOps course.
 #   scripts/setup.sh          check prerequisites, prepare baseline, start Docker stack, smoke test
 #   scripts/setup.sh --local  set up Python .venv locally without Docker
 #   scripts/setup.sh --stop   stop Docker containers
@@ -19,7 +19,7 @@ if [ "${1:-}" = "--local" ]; then
   python -m fraud_system.data_gen --version v1 --out data/transactions.csv
   python -m fraud_system.train --data data/transactions.csv --params params.yaml
   python -m fraud_system.evaluate --metrics artifacts/metrics.json --params params.yaml --out artifacts/eval_report.json
-  say "READY (local venv). Start API: uvicorn fraud_system.serve:app --port 8000"
+  say "READY (local venv). Activate: . .venv/bin/activate | Test: pytest tests/ -v | Start API: uvicorn fraud_system.serve:app --port 8000"
   exit 0
 fi
 
