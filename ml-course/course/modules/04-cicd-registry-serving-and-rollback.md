@@ -10,7 +10,7 @@ Design automated evaluation gates before promotion, trace an ML CI/CD pipeline (
 
 ## Stack requirements
 - Fraud API running on `http://localhost:8000` (`scripts/setup.sh` / `scripts/setup.ps1`).
-- Files in repo: `fraud_system/evaluate.py`, `../.github/workflows/ml-course-ci.yml`, `params.yaml`.
+- Files in repo: `fraud_system/evaluate.py`, `course/examples/ml-course-ci.yml` (reference workflow—not enabled in `.github/workflows/`), `params.yaml`.
 
 ---
 
@@ -39,13 +39,13 @@ Design automated evaluation gates before promotion, trace an ML CI/CD pipeline (
 - **Say:**
   - Traditional software CI runs unit tests and builds an image; **ML CI/CD** also validates data generation, model training, evaluation gates, `dvc repro` pipeline integrity, serving tests, and Docker build.
   - Trigger on code, `params.yaml`, or `dvc.yaml` changes—never manually deploy untested notebooks.
-- **Demo (run: agent):** walk through `../.github/workflows/ml-course-ci.yml` and run the same sequence locally.
+- **Demo (run: agent):** walk through `course/examples/ml-course-ci.yml` (example GitHub Actions workflow—stored under `course/examples/` for teaching rather than `.github/workflows/`) and run the same sequence locally.
   ```bash
-  cat ../.github/workflows/ml-course-ci.yml
+  cat course/examples/ml-course-ci.yml
   dvc repro
   pytest tests/ -v
   ```
-  **Point out:** six automated stages in CI: install deps → `data_gen` + `train` + `evaluate` → `dvc repro` → `pytest tests/ -v` → `docker build`. Every PR touching `ml-course/**` proves reproducibility and serving health before merge.
+  **Point out:** six automated stages in CI: install deps → `data_gen` + `train` + `evaluate` → `dvc repro` → `pytest tests/ -v` → `docker build`. In a production ML repo (where this file lives in `.github/workflows/`), every PR touching `ml-course/**` proves reproducibility and serving health before merge.
 - **Ask:**
   - Q: Name two checks in an ML CI pipeline that don't exist in a normal web-app CI pipeline. — A: Reproducing the data/training pipeline (`dvc repro`) and enforcing model metric gates (`evaluate.py`).
 - **Done when:** they can trace each step of `ml-course-ci.yml`.

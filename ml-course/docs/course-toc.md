@@ -40,7 +40,7 @@ Slide numbers refer to `MLops` (222-page PDF deck). **Have** = covered in deck Â
 
 ## 4. Evaluation Gates, CI/CD, Registry Serving & Safe Rollback
 1. **Beat 4.1:** Automated promotion gates (`fraud_system/evaluate.py` exit `0`/`1`, Recall-only risk vs F1).
-2. **Beat 4.2:** ML CI/CD pipeline (`../.github/workflows/ml-course-ci.yml` + `dvc repro` + `pytest` + Docker build).
+2. **Beat 4.2:** ML CI/CD pipeline (`course/examples/ml-course-ci.yml` + `dvc repro` + `pytest` + Docker build).
 3. **Beat 4.3:** Staging-first promotion & MLflow serving (`@staging` vs `@production`).
 4. **Beat 4.4:** Fast rollback at three levels: threshold/baseline (`/v1/rollback`), MLflow alias, container image tag.
 

@@ -75,13 +75,15 @@ ml-course/
 ├── demos/               # 12 <2-min runnable class demos (m01_01..m06_01) with live variation flags
 ├── tests/               # Automated pytest suite (15 tests across features, serving, drift, faults)
 ├── postman/             # Postman collection for the Fraud API (Modules 3–5)
-├── course/modules/      # 6 beat-by-beat instructor teaching scripts + candidate-prompts.md
+├── course/
+│   ├── modules/         # 6 beat-by-beat instructor teaching scripts
+│   ├── examples/        # Reference CI workflow example (ml-course-ci.yml, not active in repo)
+│   └── candidate-prompts.md
 ├── docs/                # Instructor guide, student guide, quickstart, course-toc
 ├── scripts/             # Cross-platform setup, smoke, break, fix (.sh + .ps1)
 ├── web/                 # Fraud Detection & Live Drift browser console
 ├── monitoring/          # Prometheus scrape & alert rules config
 ├── .claude/skills/      # setup-ml-class, teach-ml-class (instructors); setup-candidate, practice-ml (candidates)
-├── ../.github/workflows/# GitHub Actions CI workflow (ml-course-ci.yml)
 ├── dvc.yaml / params.yaml / dvc.lock
 └── Dockerfile / docker-compose.yml / docker-compose.monitoring.yml
 ```
