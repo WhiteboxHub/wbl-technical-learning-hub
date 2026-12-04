@@ -1,0 +1,77 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m fraud_system.data_gen --version v1 --n-rows 2000 --seed 42 
+      --out data/transactions.csv
+    deps:
+    - path: fraud_system/data_gen.py
+      hash: md5
+      md5: e9c9ddb6826dfb2f5fdae7528d153999
+      size: 3883
+    params:
+      params.yaml:
+        data.n_rows: 2000
+        data.random_state: 42
+        data.version: v1
+    outs:
+    - path: data/transactions.csv
+      hash: md5
+      md5: b2520274eef9faec49340a0b97ca90f8
+      size: 69167
+  train:
+    cmd: python -m fraud_system.train --data data/transactions.csv --params 
+      params.yaml
+    deps:
+    - path: data/transactions.csv
+      hash: md5
+      md5: b2520274eef9faec49340a0b97ca90f8
+      size: 69167
+    - path: fraud_system/features.py
+      hash: md5
+      md5: 891155985a4bab6bccfa995072de0d20
+      size: 1378
+    - path: fraud_system/train.py
+      hash: md5
+      md5: e44d78c1637fab7bd8d60c757f9f7dba
+      size: 9028
+    params:
+      params.yaml:
+        data.random_state: 42
+        data.test_size: 0.2
+        model.C: 1.0
+        model.class_weight: balanced
+        model.max_iter: 500
+        model.threshold: 0.35
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 7f8d462b662ff4499775dbb42ac0059e
+      size: 377
+    - path: artifacts/model.joblib
+      hash: md5
+      md5: c277764a337500c11201bcf42adaf56f
+      size: 2695
+    - path: artifacts/reference_stats.json
+      hash: md5
+      md5: 587f09461c840638234f374a47ba73dc
+      size: 64365
+  evaluate:
+    cmd: python -m fraud_system.evaluate --metrics artifacts/metrics.json 
+      --params params.yaml --out artifacts/eval_report.json
+    deps:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 7f8d462b662ff4499775dbb42ac0059e
+      size: 377
+    - path: fraud_system/evaluate.py
+      hash: md5
+      md5: 709c5458b93b16afdae9bef88c3e99be
+      size: 1567
+    params:
+      params.yaml:
+        monitoring.min_recall_gate: 0.7
+    outs:
+    - path: artifacts/eval_report.json
+      hash: md5
+      md5: 60aabc3a8aa200e46c51293c716db58b
+      size: 163
