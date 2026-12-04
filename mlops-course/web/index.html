@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyderabad House Price Predictor — MLOps Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .wrap { width: 100%; max-width: 820px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 6px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.95rem; }
+    button { width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 8px; background: var(--accent); color: #0f172a; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    .price { font-size: 2rem; font-weight: 800; color: var(--accent); margin: 10px 0 4px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #0ea5e922; color: var(--accent); border: 1px solid #38bdf844; }
+    .badge.warn { background: #ef444422; color: var(--bad); border-color: #ef444455; }
+    .badge.ok { background: #22c55e22; color: var(--ok); border-color: #22c55e55; }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .kv:last-child { border-bottom: 0; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Hyderabad House Price Predictor</h1>
+      <div class="sub">MLOps Lab — Lifecycle, DVC Versioning &amp; Drift Monitoring</div>
+      <form id="predictForm">
+        <label for="location">Location (Hyderabad)</label>
+        <select id="location">
+          <option>Gachibowli</option>
+          <option>Madhapur</option>
+          <option>Kondapur</option>
+          <option>Kukatpally</option>
+          <option>Miyapur</option>
+          <option>Banjara Hills</option>
+        </select>
+
+        <label for="sqft">House Size (sq. ft.)</label>
+        <input id="sqft" type="number" value="1500" min="300" max="15000" required />
+
+        <label for="bedrooms">Bedrooms</label>
+        <input id="bedrooms" type="number" value="3" min="1" max="10" required />
+
+        <label for="age">Age of Property (years)</label>
+        <input id="age" type="number" value="5" min="0" max="100" required />
+
+        <button type="submit">Predict House Price</button>
+      </form>
+      <p class="note">Illustrative prediction from your locally trained DVC/MLflow model, not a real market valuation.</p>
+    </div>
+
+    <div class="card">
+      <h1 style="font-size:1.1rem;">Prediction &amp; Model Status</h1>
+      <div id="resultBox">
+        <div class="price" id="priceOut">—</div>
+        <div class="sub" id="lakhsOut">Submit house details to run inference</div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div class="kv"><span>Active Model</span><span id="modelVer" class="badge">—</span></div>
+        <div class="kv"><span>Test R² Score</span><span id="r2Out">—</span></div>
+        <div class="kv"><span>Test MAE / MAPE</span><span id="errOut">—</span></div>
+        <div class="kv"><span>Drift Monitor</span><span id="driftOut" class="badge">—</span></div>
+      </div>
+      <p class="note" id="apiStatus">Connecting to API at http://localhost:8000 ...</p>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:8000";
+
+    async function loadModelInfo() {
+      try {
+        const res = await fetch(`${API}/model-info`);
+        const data = await res.json();
+        const m = data.metrics || {};
+        const d = data.drift || {};
+        document.getElementById("modelVer").textContent = m.model_version || "v1";
+        document.getElementById("r2Out").textContent = m.r2_score !== undefined ? m.r2_score : "—";
+        document.getElementById("errOut").textContent =
+          m.mae_lakhs !== undefined ? `₹${m.mae_lakhs}L (${m.mape_pct}%)` : "—";
+        const driftEl = document.getElementById("driftOut");
+        if (d.status) {
+          driftEl.textContent = d.status;
+          driftEl.className = "badge " + (d.retrain_needed ? "warn" : "ok");
+        }
+        document.getElementById("apiStatus").textContent = "API connected at " + API;
+      } catch (e) {
+        document.getElementById("apiStatus").textContent = "API offline. Start it with: python3 api/app.py";
+      }
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        location: document.getElementById("location").value,
+        sqft: Number(document.getElementById("sqft").value),
+        bedrooms: Number(document.getElementById("bedrooms").value),
+        age_years: Number(document.getElementById("age").value),
+      };
+      try {
+        const res = await fetch(`${API}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!res.ok) throw new Error(out.detail || "Prediction failed");
+        document.getElementById("priceOut").textContent = out.formatted_inr;
+        document.getElementById("lakhsOut").textContent = `${out.predicted_price_lakhs} Lakhs (${out.location})`;
+        document.getElementById("modelVer").textContent = out.model_version;
+      } catch (err) {
+        document.getElementById("lakhsOut").textContent = "Error: " + err.message;
+      }
+    });
+
+    loadModelInfo();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "r2_score": 0.8631,
+  "mae_lakhs": 10.87,
+  "rmse_lakhs": 14.15,
+  "mape_pct": 11.14,
+  "model_version": "v1",
+  "n_test": 44
+}

@@ -1,0 +1,35 @@
+stages:
+  preprocess:
+    cmd: python3 src/preprocess.py
+    deps:
+      - data/raw/houses.csv
+      - src/preprocess.py
+    params:
+      - data.test_size
+      - data.random_state
+    outs:
+      - data/processed/clean_houses.csv
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  train:
+    cmd: python3 src/train.py
+    deps:
+      - data/processed/train.csv
+      - src/train.py
+    params:
+      - train.model_type
+      - train.alpha
+      - data.random_state
+    outs:
+      - models/model.pkl
+
+  evaluate:
+    cmd: python3 src/evaluate.py
+    deps:
+      - data/processed/test.csv
+      - models/model.pkl
+      - src/evaluate.py
+    metrics:
+      - metrics.json:
+          cache: false
