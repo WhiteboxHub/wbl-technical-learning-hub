@@ -1,0 +1,10 @@
+# Override: single-thread CPU cap for Module 3 batching/performance comparison.
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
+#   docker compose up -d   (back to default)
+services:
+  lab:
+    environment:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    cpus: "0.5"
+

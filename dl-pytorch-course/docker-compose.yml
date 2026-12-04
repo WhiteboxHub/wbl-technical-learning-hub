@@ -1,0 +1,27 @@
+services:
+  lab:
+    build: ./lab
+    environment:
+      ARTIFACTS_DIR: /app/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+    depends_on:
+      - lab
+
+volumes:
+  artifacts:
+
