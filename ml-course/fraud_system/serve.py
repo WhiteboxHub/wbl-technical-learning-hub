@@ -28,6 +28,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from .data_gen import generate_transactions
+from .evaluate import evaluate_metrics
 from .features import engineer_features
 from .monitor import DriftMonitor
 from .train import train_and_save
@@ -90,8 +91,12 @@ def _load_bundle_and_monitor() -> None:
     with _state_lock:
         model_path = ARTIFACTS_DIR / "model.joblib"
         ref_path = ARTIFACTS_DIR / "reference_stats.json"
+        metrics_path = ARTIFACTS_DIR / "metrics.json"
+        eval_path = ARTIFACTS_DIR / "eval_report.json"
         if not model_path.exists() or not ref_path.exists():
             train_and_save(data_path=DATA_PATH, params_path=PARAMS_PATH, artifacts_dir=ARTIFACTS_DIR)
+        if metrics_path.exists() and not eval_path.exists():
+            evaluate_metrics(metrics_path=metrics_path, params_path=PARAMS_PATH, out_path=eval_path)
         bundle = joblib.load(model_path)
         ref_stats = json.loads(ref_path.read_text(encoding="utf-8"))
         mon_cfg = _load_monitoring_cfg()
@@ -226,13 +231,14 @@ def rollback(req: RollbackIn):
     if "bundle" not in _state:
         _load_bundle_and_monitor()
     with _state_lock:
-        if req.restore_baseline:
-            _state["bundle"] = copy.deepcopy(_state["baseline_bundle"])
+        source = _state["baseline_bundle"] if req.restore_baseline else _state["bundle"]
+        updated = copy.deepcopy(source)
         if req.threshold is not None:
-            _state["bundle"]["threshold"] = float(req.threshold)
-            base_ver = _state["bundle"]["version"].split("-thr")[0]
-            _state["bundle"]["version"] = f"{base_ver}-thr{req.threshold}"
-        return {"status": "rolled_back", "active_version": _state["bundle"]["version"], "threshold": _state["bundle"]["threshold"]}
+            updated["threshold"] = float(req.threshold)
+            base_ver = updated["version"].split("-thr")[0]
+            updated["version"] = f"{base_ver}-thr{req.threshold}"
+        _state["bundle"] = updated
+        return {"status": "rolled_back", "active_version": updated["version"], "threshold": updated["threshold"]}
 
 
 @app.get("/v1/monitor/drift")

@@ -35,9 +35,11 @@ def test_offline_demo_scripts_run_cleanly(tmp_path):
         "demos/m01_01_unreproducible.py",
         "demos/m03_01_fastapi_service.py",
         "demos/m03_03_validation_vs_corrupt.py",
-        "demos/m05_01_drift_stream.py",
-        "demos/m05_02_monitoring_readout.py",
-        "demos/m06_01_alert_tuning.py",
+        "demos/m03_04_rollback_and_latency.py",
+        "demos/m04_01_drift_stream.py",
+        "demos/m04_02_monitoring_readout.py",
+        "demos/m04_03_alert_tuning.py",
+        "demos/m05_01_fraud_end_to_end.py",
     ]:
         res = subprocess.run([sys.executable, script], capture_output=True, text=True, timeout=30, env=env)
         assert res.returncode == 0, f"{script} failed: {res.stderr}"

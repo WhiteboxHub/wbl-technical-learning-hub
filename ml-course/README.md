@@ -1,14 +1,26 @@
 # Production ML & MLOps (Fraud Detection) — Course Repo
 
-Running example: a **Credit-Card Fraud Detection System** (`fraud_system/`), built end to end from experiment tracking (MLflow) and data/pipeline versioning (DVC) to containerized serving (FastAPI + Docker), CI/CD promotion gates, live PSI/KS drift monitoring, and fault diagnosis.
+Clone-and-practice repository for learning **Production ML & MLOps** day by day (**Monday–Friday**), built around one running **Credit-Card Fraud Detection System** (`fraud_system/`).
 
 ## Guides
 - [Class-day quick start](docs/class-day-quickstart.md) — 5-minute instructor checklist
 - [Instructor Steps](instructor-steps.md) — Before/during/after class runbook & co-pilot controls
-- [Instructor Guide](docs/instructor-guide.md) — course cadence, module beats, known API facts, troubleshooting
-- [Student Guide](docs/student-guide.md) — laptop setup, Fraud API reference, cheat sheet, starter exercise
-- [Course Table of Contents](docs/course-toc.md) — 6 topic modules & slide alignment to the 222-page `MLops` deck
-- [Candidate Prompts](course/candidate-prompts.md) — copy-paste Tutor, Practice, Coding & Quiz prompts per module
+- [Instructor Guide](docs/instructor-guide.md) — daily cadence, beat map, known API facts, troubleshooting
+- [Student Guide](docs/student-guide.md) — laptop setup, Fraud API reference, cheat sheet, daily practice
+- [Course Table of Contents](docs/course-toc.md) — 5 daily modules & slide alignment to the 222-page `MLops` deck
+- [Daily Prompts (Instructor & Candidate)](course/candidate-prompts.md) — universal module-picker prompts + Day 1–5 segregated Tutor, Practice, Coding & Quiz prompts
+
+## Daily Schedule & Codebase Map (Clone & Practice)
+
+| Day | Module | Main Topic | Key Files & Demos to Study / Practice | Module File |
+|---|---|---|---|---|
+| **Mon** | **Module 1** | ML Lifecycle + MLflow Experiment Tracking | `fraud_system/train.py`, `params.yaml`, `demos/m01_01..03` | [01-ml-lifecycle-and-mlflow.md](course/modules/01-ml-lifecycle-and-mlflow.md) |
+| **Tue** | **Module 2** | DVC + Data and Pipeline Versioning | `dvc.yaml`, `dvc.lock`, `fraud_system/data_gen.py`, `fraud_system/features.py`, `demos/m02_01..03` | [02-data-and-pipeline-versioning.md](course/modules/02-data-and-pipeline-versioning.md) |
+| **Wed** | **Module 3** | **Model Deployment — FastAPI + Docker** | `fraud_system/serve.py`, `Dockerfile`, `docker-compose.yml`, `postman/`, `demos/m03_01..04` | [03-model-deployment-fastapi-docker.md](course/modules/03-model-deployment-fastapi-docker.md) |
+| **Thu** | **Module 4** | **Monitoring + Drift Detection** | `fraud_system/monitor.py`, `web/index.html`, `monitoring/`, `demos/m04_01..03` | [04-monitoring-and-drift-detection.md](course/modules/04-monitoring-and-drift-detection.md) |
+| **Fri** | **Module 5** | **Worked Template Build — MLOps Fraud Detection System** | `fraud_system/evaluate.py`, `course/examples/ml-course-ci.yml`, `scripts/break.*`, `demos/m05_01` | [05-fraud-detection-system-build.md](course/modules/05-fraud-detection-system-build.md) |
+
+> **Using AI Prompts:** Say **`"start class"`** (instructor) or **`"practice"`** (candidate) — the assistant will ask **which module (Day 1–5)** you are working on so each day stays focused on that day's topic.
 
 ## Start the Stack
 
@@ -58,25 +70,15 @@ Stop Docker stack: `bash scripts/setup.sh --stop` (or `powershell -File scripts/
 | `POST` | `/v1/monitor/reset` | Clear monitoring sliding window |
 | `GET` | `/metrics` | Prometheus text metrics (`fraud_requests_total`, `fraud_max_psi`, etc.) |
 
-## Modules (Topic-Based)
-| # | Module | Story Anchor | Module File |
-|---|---|---|---|
-| 1 | ML Lifecycle, Tracking & Registry (MLflow) | *The lab notebook* | [01-ml-lifecycle-and-mlflow.md](course/modules/01-ml-lifecycle-and-mlflow.md) |
-| 2 | Data Versioning, Feature Parity & DVC Pipelines | *The time machine for data* | [02-data-and-pipeline-versioning.md](course/modules/02-data-and-pipeline-versioning.md) |
-| 3 | Model Deployment: FastAPI, Validation & Docker | *The restaurant opens* | [03-model-deployment-fastapi-docker.md](course/modules/03-model-deployment-fastapi-docker.md) |
-| 4 | Evaluation Gates, CI/CD, Registry Serving & Safe Rollback | *Automated gate & reverse gear* | [04-cicd-registry-serving-and-rollback.md](course/modules/04-cicd-registry-serving-and-rollback.md) |
-| 5 | Production Monitoring, Data Drift & Concept Drift | *The lighthouse keeper* | [05-monitoring-and-drift-detection.md](course/modules/05-monitoring-and-drift-detection.md) |
-| 6 | Alerting, Retraining Triggers & Fraud System Capstone | *All anchors wired together* | [06-alerting-retraining-and-capstone.md](course/modules/06-alerting-retraining-and-capstone.md) |
-
 ## Layout
 ```
 ml-course/
 ├── fraud_system/        # Production Fraud Detection package (data_gen, features, train, evaluate, monitor, serve)
-├── demos/               # 12 <2-min runnable class demos (m01_01..m06_01) with live variation flags
-├── tests/               # Automated pytest suite (15 tests across features, serving, drift, faults)
-├── postman/             # Postman collection for the Fraud API (Modules 3–5)
+├── demos/               # Runnable per-day class demos (m01_01..m05_01) with live CLI flags
+├── tests/               # Automated pytest suite (features, serving, drift, demos, faults)
+├── postman/             # Postman collection for the Fraud API (Day 3 & Day 4)
 ├── course/
-│   ├── modules/         # 6 beat-by-beat instructor teaching scripts
+│   ├── modules/         # 5 beat-by-beat daily module scripts (Monday–Friday)
 │   ├── examples/        # Reference CI workflow example (ml-course-ci.yml, not active in repo)
 │   └── candidate-prompts.md
 ├── docs/                # Instructor guide, student guide, quickstart, course-toc

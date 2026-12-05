@@ -1,4 +1,4 @@
-# Module 2 — Data Versioning, Feature Parity & DVC Pipelines
+# Module 2 (Day 2 — Tuesday) — DVC + Data and Pipeline Versioning
 
 Teach-skill content file. Format is described in `.claude/skills/teach-ml-class/SKILL.md`.
 Deck: `MLops` (222-page PDF). *Slide gap note:* the deck only mentions DVC conceptually on slides `30, 56–57, 102, 105, 218–219` and lacks `dvc add`/`dvc repro` walkthroughs—teach Beats 2.2–2.4 directly from `Say`, `dvc.yaml`, and the live demos.
@@ -23,7 +23,7 @@ Explain why Git cannot version large datasets, use DVC `.dvc` pointers and remot
 - **Demo (run: agent):** compare the size of `data/transactions.csv` against `dvc.lock` / a `.dvc` pointer.
   ```bash
   ls -lh data/transactions.csv dvc.yaml dvc.lock
-  head -n 25 dvc.lock
+  head -n 25 dvc.lock                     # PowerShell: Get-Content dvc.lock -Head 25
   ```
   **Point out:** `data/` and `artifacts/` are in `.gitignore`; Git only commits `dvc.yaml`, `dvc.lock`, and `.dvc` pointer files (a few hundred bytes of MD5 hashes).
 - **Ask:**
@@ -55,7 +55,7 @@ Explain why Git cannot version large datasets, use DVC `.dvc` pointers and remot
   - Never hand-edit `dvc.lock`; let `dvc repro` regenerate it deterministically.
 - **Demo (run: agent):** inspect the Fraud pipeline in `dvc.yaml` and run the incremental `dvc repro` demo.
   ```bash
-  cat dvc.yaml
+  cat dvc.yaml                            # PowerShell: Get-Content dvc.yaml
   python demos/m02_02_dvc_pipeline_repro.py
   python demos/m02_02_dvc_pipeline_repro.py --change-stage prepare
   ```
@@ -93,7 +93,7 @@ Explain why Git cannot version large datasets, use DVC `.dvc` pointers and remot
   - Fix: put feature transformations in **one shared module** (`fraud_system/features.py`) imported by both `train.py` and `serve.py`.
 - **Demo (run: agent):** inspect `fraud_system/features.py` and show both `train.py` and `serve.py` importing `engineer_features`.
   ```bash
-  cat fraud_system/features.py
+  cat fraud_system/features.py            # PowerShell: Get-Content fraud_system/features.py
   python -c "from fraud_system.features import RAW_FEATURES, ENGINEERED_FEATURES; print('raw:', len(RAW_FEATURES), 'engineered:', len(ENGINEERED_FEATURES))"
   ```
   **Point out:** 8 raw transaction fields expand deterministically into 12 engineered features (`log_amount`, `amount_per_tx_24h`, `is_night`, `high_risk_intl`). Both `train.py` and `serve.py` call the exact same `engineer_features()` function.

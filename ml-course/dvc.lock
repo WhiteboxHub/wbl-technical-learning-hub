@@ -32,7 +32,7 @@ stages:
       size: 1378
     - path: fraud_system/train.py
       hash: md5
-      md5: e44d78c1637fab7bd8d60c757f9f7dba
+      md5: 25f80557bc30a7f4b83fc98b867b5978
       size: 9028
     params:
       params.yaml:
@@ -45,11 +45,11 @@ stages:
     outs:
     - path: artifacts/metrics.json
       hash: md5
-      md5: 7f8d462b662ff4499775dbb42ac0059e
+      md5: aee873b0c7ee361e2d7f8bc51ba598bf
       size: 377
     - path: artifacts/model.joblib
       hash: md5
-      md5: c277764a337500c11201bcf42adaf56f
+      md5: 073aa29c4d20b86aafa162f706f634b5
       size: 2695
     - path: artifacts/reference_stats.json
       hash: md5
@@ -61,7 +61,7 @@ stages:
     deps:
     - path: artifacts/metrics.json
       hash: md5
-      md5: 7f8d462b662ff4499775dbb42ac0059e
+      md5: aee873b0c7ee361e2d7f8bc51ba598bf
       size: 377
     - path: fraud_system/evaluate.py
       hash: md5

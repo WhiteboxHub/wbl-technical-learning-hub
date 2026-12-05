@@ -1,4 +1,4 @@
-"""Module 5 Demo 1: Synthetic drift injected into a live stream until the alarm fires.
+"""Module 4 Demo 1: Synthetic drift injected into a live stream until the alarm fires.
 
 Live variation: --psi-alert 0.50 to raise the sensitivity threshold.
 """
@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--psi-alert", type=float, default=0.25, help="Live variation: PSI alert threshold")
     args = parser.parse_args()
 
-    print("\n=== MODULE 5 DEMO 1: LIVE STREAM DRIFT DETECTION ===")
+    print("\n=== MODULE 4 DEMO 1: LIVE STREAM DRIFT DETECTION ===")
     art_dir = Path(os.getenv("ARTIFACTS_DIR", "artifacts"))
     data_path = Path(os.getenv("DATA_PATH", "data/transactions.csv"))
     ref_path = art_dir / "reference_stats.json"

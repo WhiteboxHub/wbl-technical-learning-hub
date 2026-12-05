@@ -134,7 +134,6 @@
   });
 
   $("simCleanBtn").addEventListener("click", async () => {
-    await fetch("/v1/monitor/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n: 80, data_drift: false }) });
     await fetch("/v1/monitor/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n: 150, data_drift: false }) });
     refreshDrift();
   });

@@ -1,4 +1,4 @@
-# Module 1 — ML Lifecycle, Experiment Tracking & Model Registry
+# Module 1 (Day 1 — Monday) — ML Lifecycle + MLflow Experiment Tracking
 
 Teach-skill content file. Format is described in `.claude/skills/teach-ml-class/SKILL.md`.
 Deck: `MLops` (222-page PDF; slide numbers below).
@@ -23,7 +23,7 @@ By the end, candidates can explain the 6-stage ML lifecycle, avoid the accuracy 
 - **Demo (run: agent):** show what the finished system looks like up front (`fraud_system/train.py` artifacts + running API health).
   ```bash
   curl -s http://localhost:8000/health
-  cat artifacts/eval_report.json
+  cat artifacts/eval_report.json          # PowerShell: Get-Content artifacts/eval_report.json
   ```
   **Point out:** the live model already carries a traceable `version` (`v1-<data_sha256>-C1.0`) and passed an automated promotion gate before reaching `/health`.
 - **Ask:**
@@ -55,7 +55,7 @@ By the end, candidates can explain the 6-stage ML lifecycle, avoid the accuracy 
   - Lowering the decision threshold raises Recall (catches more fraud) at the cost of Precision (more false alarms).
 - **Demo (run: agent):** inspect `params.yaml` and compare two tracked Fraud runs at different `C` and `threshold`.
   ```bash
-  cat params.yaml
+  cat params.yaml                         # PowerShell: Get-Content params.yaml
   python demos/m01_02_mlflow_tracking.py
   python demos/m01_02_mlflow_tracking.py --threshold 0.60
   ```
@@ -74,7 +74,7 @@ By the end, candidates can explain the 6-stage ML lifecycle, avoid the accuracy 
 - **Demo (run: instructor):** open MLflow UI (`http://localhost:5000`), click experiment `fraud-detection-mlops`, select two runs, and click **Compare** to view parallel coordinates and param/metric diffs. Inspect `Artifacts -> reports/` and `Artifacts -> model/MLmodel`.
 - **Demo (run: agent):** inspect the exact lineage tags written by `fraud_system/train.py`.
   ```bash
-  cat artifacts/metrics.json
+  cat artifacts/metrics.json              # PowerShell: Get-Content artifacts/metrics.json
   ```
   **Point out:** `git_sha`, `data_sha256`, `n_features`, `n_train`, and `n_test` are captured automatically alongside `precision`, `recall`, `f1`, `roc_auc`, and `pr_auc`.
 - **Ask:**

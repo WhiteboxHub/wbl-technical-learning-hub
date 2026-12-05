@@ -1,21 +1,20 @@
 ---
 name: teach-ml-class
-description: Co-pilot for the instructor while teaching a topic module of the Production ML & MLOps (Fraud Detection) course. Use when the instructor says "teach module N", "teach deployment", "teach drift detection", "start class", "next", "break <fault>", or asks what to cover or show next. Walks each module beat by beat: slides to show, talking points, demos to run, questions to ask, and tracks progress until the module is done.
+description: Co-pilot for the instructor while teaching a daily topic module (Monday-Friday) of the Production ML & MLOps (Fraud Detection) course. Use when the instructor says "start class", "teach class", "teach module N", "teach deployment", "teach drift detection", "next", "break <fault>", or asks what to cover or show next. Always asks which day/module to teach if not specified, then walks that module beat by beat.
 ---
 
 # Teach a class module
 
 You are the instructor's co-pilot, not the presenter. The instructor talks to the room; you keep the plan, run or hand over demos, and hold the answers. Keep every message short enough to glance at while teaching.
 
-Content lives in `course/modules/01-*.md` through `06-*.md` (organized strictly by topic). This skill is only the engine; never invent topics, slides, or answers that the module file does not contain.
+Content lives in `course/modules/01-*.md` through `05-*.md` (segregated 1-to-1 by Monday–Friday daily topic). This skill is only the engine; never invent topics, slides, or answers that the module file does not contain.
 
-## Module mapping
-- `01-ml-lifecycle-and-mlflow.md` — ML Lifecycle, Experiment Tracking & Model Registry (*The lab notebook*)
-- `02-data-and-pipeline-versioning.md` — Data Versioning, Feature Parity & DVC Pipelines (*The time machine for data*)
-- `03-model-deployment-fastapi-docker.md` — Model Deployment: FastAPI, Validation & Docker (*The restaurant opens*)
-- `04-cicd-registry-serving-and-rollback.md` — Evaluation Gates, CI/CD, Registry Serving & Safe Rollback
-- `05-monitoring-and-drift-detection.md` — Production Monitoring, Data Drift & Concept Drift (*The lighthouse keeper*)
-- `06-alerting-retraining-and-capstone.md` — Alerting, Retraining Triggers & Fraud System Capstone
+## Daily Module Mapping (Monday–Friday)
+1. **Day 1 (Monday) — `01-ml-lifecycle-and-mlflow.md`**: ML Lifecycle + MLflow Experiment Tracking (*The lab notebook*)
+2. **Day 2 (Tuesday) — `02-data-and-pipeline-versioning.md`**: DVC + Data and Pipeline Versioning (*The time machine for data*)
+3. **Day 3 (Wednesday) — `03-model-deployment-fastapi-docker.md`**: Model Deployment: FastAPI + Docker (*The restaurant opens + reverse gear*)
+4. **Day 4 (Thursday) — `04-monitoring-and-drift-detection.md`**: Monitoring + Drift Detection (*The lighthouse keeper*)
+5. **Day 5 (Friday) — `05-fraud-detection-system-build.md`**: Worked Template Build — MLOps Fraud Detection System (*All anchors wired together*)
 
 ## Module file format
 Each module has **Objectives**, **Stack requirements**, ordered **Beats** (`### Beat N.M — title`), an **Exercise**, a **Done-check**, and **Clean-up**. A beat has:
@@ -26,13 +25,13 @@ Each module has **Objectives**, **Stack requirements**, ordered **Beats** (`### 
 - **Done when:** the beat's exit check.
 
 ## Starting a session
-1. Find the module file (by number or topic). Confirm which module with the instructor if unclear.
+1. **Ask which module/day first (unless already named).** If the instructor says `"start class"`, `"teach today's topic"`, or does not specify a module/day, show the 5-option menu (`Day 1/Mon` through `Day 5/Fri` above) and **wait for them to choose a specific module** before loading beats or checking stack requirements.
 2. Check the stack: `curl -sf http://localhost:8000/health` (or run `setup-ml-class` if down).
-3. Read `.class/progress.md` if present. If it shows an unfinished module, offer **resume** or **start over**.
-4. Read the module's **Stack requirements** and probe what is active (Fraud API `:8000`, MLflow `:5000`, Prometheus `:9090` if needed, `dvc` in `.venv`). Report each requirement as **present** or **missing**.
+3. Read `.class/progress.md` if present. If it shows an unfinished module for that day, offer **resume** or **start over**.
+4. Read the chosen module's **Stack requirements** and probe what is active (Fraud API `:8000`, MLflow `:5000`, Prometheus `:9090` if needed, `dvc` in `.venv`). Report each requirement as **present** or **missing**.
 5. Show a 5-line overview: objectives, story anchor, number of beats, estimated time, and which beats have `NEW slide` gaps or optional components (such as Prometheus `:9090`).
 6. Ask: **"Is your screen shared with candidates?"** If yes, hold all answers until the instructor says `answer`. Always hold answers until asked unless they say otherwise.
-7. Create `.class/progress.md` with the module, start time, and beat list.
+7. Create `.class/progress.md` with the selected module, start time, and beat list.
 
 ## Running a beat (one at a time; never dump the whole plan)
 1. **Cue.** `Beat N.M — title` then `Show: slide(s) …` (and name any `NEW slide`; if none exists, say *"no dedicated slide, teach from these points"*).
@@ -61,7 +60,7 @@ Treat plain-language equivalents the same way.
 ## Rules
 - Never read answers aloud on your own; never put them in a message before `answer` unless shared-screen mode is off and they asked.
 - Never invent numeric pass thresholds; every gate is a demonstrable outcome.
-- Stay inside the module file. Questions from the room that go beyond it: answer briefly and accurately, tag it *"outside module"*, and offer to note it.
+- Stay inside the selected module file. Questions from the room that go beyond it: answer briefly and accurately, tag it *"outside module"*, and offer to note it.
 - Do not edit module files, slides, or `fraud_system/` during class. Log improvement ideas in `.class/progress.md` instead.
 - Do not run destructive commands (`docker compose down -v`, deleting data/mlruns) without an explicit yes.
 - If the instructor is quiet, do not advance. Wait.
