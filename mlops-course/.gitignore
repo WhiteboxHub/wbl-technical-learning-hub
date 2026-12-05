@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*.pkl
+data/processed/
+mlruns/
+mlflow.db
+drift_report.json
+.practice/
+.class/
+.DS_Store
