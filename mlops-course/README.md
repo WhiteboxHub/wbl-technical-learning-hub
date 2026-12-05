@@ -7,6 +7,7 @@ Running example: **Hyderabad House-Price Prediction** (`location`, `sqft`, `bedr
 - [Instructor Guide](docs/instructor-guide.md) — setup, storytelling rule, running class, troubleshooting
 - [Student Guide](docs/student-guide.md) — laptop setup, commands cheat sheet, exercises, evening agent loop
 - [Course Table of Contents](docs/course-toc.md) — 8-module syllabus mapped to `MLOPs(1).pdf`
+- [ML Lifecycle + DVC Map](docs/lifecycle-dvc-map.md) — how every ML lifecycle stage connects to DVC (`scripts/lifecycle_walkthrough.sh`)
 - [Universal AI Agent Setup](agents/README.md) — works with **any** AI agent (ChatGPT, Grok, Claude, Antigravity, Muse, etc.)
 
 ## Start the stack (Hybrid: Local Python + Optional Docker Services)

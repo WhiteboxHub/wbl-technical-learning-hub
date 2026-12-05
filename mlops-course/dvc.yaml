@@ -16,6 +16,7 @@ stages:
     cmd: python3 src/train.py
     deps:
       - data/processed/train.csv
+      - src/features.py
       - src/train.py
     params:
       - train.model_type
@@ -29,7 +30,22 @@ stages:
     deps:
       - data/processed/test.csv
       - models/model.pkl
+      - src/features.py
       - src/evaluate.py
     metrics:
       - metrics.json:
+          cache: false
+
+  monitor:
+    cmd: python3 src/monitor.py
+    deps:
+      - data/raw/houses.csv
+      - data/processed/train.csv
+      - models/model.pkl
+      - src/monitor.py
+    params:
+      - monitor.drift_threshold_pct
+      - monitor.mape_alert_threshold
+    metrics:
+      - drift_report.json:
           cache: false

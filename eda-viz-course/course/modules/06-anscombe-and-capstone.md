@@ -10,7 +10,16 @@
    - Dataset **III**: Tight line ruined by one vertical outlier.
    - Dataset **IV**: Vertical stack at `x = 8` plus one extreme point at `x = 19` creating fake correlation.
 2. **Correlation ≠ Causation:** A strong `r` value is a starting clue, never proof that X causes Y.
-3. **The Detective's 3-Finding Executive Brief:** Good EDA ends with clear, evidence-backed findings—not just a folder full of PNGs.
+3. **The Iterative EDA Loop (`Question -> Explore -> Visualize -> Interpret -> Next Question`):**
+   Run `python3 src/eda_story_walkthrough.py` (or open **Tab 4** in `web/index.html`) to walk through the **5-Chart Analytical Story**:
+   1. `03_order_amount_hist.png` (Data Trust & Skew) → *Which category drives revenue?*
+   2. `02_category_revenue_bar.png` (Top Revenue Driver) → *Does that mix vary by region?*
+   3. `11_category_region_composition.png` (**Composition Chart:** 100% stacked bar) → *Do discounts increase order size?*
+   4. `08_discount_regplot.png` (Discount Hypothesis) → *Where are delivery bottlenecks?*
+   5. `07_delivery_violin.png` (Regional Delivery Spread) → Final recommendation.
+4. **Spotting Misleading Visualizations (`12_misleading_vs_honest.png`):**
+   Always check for **truncated Y-axes** (non-zero baselines on bar charts), **cherry-picked date ranges**, **dual-axis tricks**, and **3D/area distortion**.
+5. **The Detective's 3-Finding Executive Brief:** Good EDA ends with clear, evidence-backed findings—not just a folder full of PNGs.
 
 ## Capstone Exercise
 

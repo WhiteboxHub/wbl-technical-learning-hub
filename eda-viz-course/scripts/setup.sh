@@ -35,6 +35,8 @@ echo "Using Python: $PY_BIN ($("$PY_BIN" --version))"
 "$PY_BIN" src/visualize_matplotlib.py
 "$PY_BIN" src/visualize_seaborn.py
 "$PY_BIN" src/anscombe_demo.py
+"$PY_BIN" src/visualize_story.py
+"$PY_BIN" src/eda_story_walkthrough.py
 "$PY_BIN" -m unittest discover -s tests -v
 
 echo ""

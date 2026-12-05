@@ -13,8 +13,10 @@ By the end, candidates can read and write `dvc.yaml`, inspect dependencies with 
 - **Say:**
   - Look at [dvc.yaml](../../dvc.yaml):
     - **Stage 1 (`preprocess`):** depends on `data/raw/houses.csv`, `src/preprocess.py`, and `data.*` params → outputs `clean_houses.csv`, `train.csv`, `test.csv`.
-    - **Stage 2 (`train`):** depends on `train.csv`, `src/train.py`, and `train.*` params → outputs `models/model.pkl`.
-    - **Stage 3 (`evaluate`):** depends on `test.csv`, `models/model.pkl`, `src/evaluate.py` → outputs `metrics.json`.
+    - **Stage 2 (`train`):** depends on `train.csv`, `src/features.py`, `src/train.py`, and `train.*` params → outputs `models/model.pkl`.
+    - **Stage 3 (`evaluate`):** depends on `test.csv`, `models/model.pkl`, `src/features.py`, `src/evaluate.py` → outputs `metrics.json`.
+    - **Stage 4 (`monitor`):** depends on `houses.csv`, `train.csv`, `models/model.pkl`, `src/monitor.py`, and `monitor.*` params → outputs `drift_report.json` (closing the lifecycle loop back to retraining!).
+  - See [ML Lifecycle + DVC Map](../../docs/lifecycle-dvc-map.md) and run `bash scripts/lifecycle_walkthrough.sh` to watch `V1 -> V2 -> V3 (bad + rollback) -> Drift` end-to-end.
 - **Demo (run: instructor):**
   ```bash
   dvc dag

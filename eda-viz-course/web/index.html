@@ -250,7 +250,8 @@
       <button class="tab-btn active" data-tab="lab">1. Live Data &amp; Outlier Lab</button>
       <button class="tab-btn" data-tab="anscombe">2. Anscombe's Quartet Playground</button>
       <button class="tab-btn" data-tab="gallery">3. Python Chart Gallery (Click to Zoom)</button>
-      <button class="tab-btn" data-tab="challenge">4. Detective Quiz &amp; Brief</button>
+      <button class="tab-btn" data-tab="story">4. 5-Chart Story &amp; Spot-the-Lie</button>
+      <button class="tab-btn" data-tab="challenge">5. Detective Quiz &amp; Brief</button>
     </div>
 
     <!-- TAB 1: LIVE DATA & OUTLIER LAB -->
@@ -358,16 +359,50 @@
     <section id="tab-gallery" class="panel">
       <div class="controls">
         <strong>Filter Charts:</strong>
-        <button class="action-btn active gal-filter" data-group="all">All 10 Charts</button>
+        <button class="action-btn active gal-filter" data-group="all">All 12 Charts</button>
         <button class="action-btn gal-filter" data-group="matplotlib">Matplotlib (01–05)</button>
         <button class="action-btn gal-filter" data-group="seaborn">Seaborn (06–09)</button>
         <button class="action-btn gal-filter" data-group="anscombe">Anscombe (10)</button>
+        <button class="action-btn gal-filter" data-group="story">Composition &amp; Misleading (11–12)</button>
         <span style="color: var(--muted); font-size: 0.88rem; margin-left: auto;">Click any chart to open full-screen zoom</span>
       </div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </section>
 
-    <!-- TAB 4: DETECTIVE QUIZ & BRIEF -->
+    <!-- TAB 4: 5-CHART DETECTIVE STORY & SPOT-THE-LIE -->
+    <section id="tab-story" class="panel">
+      <div class="controls">
+        <strong>EDA Workflow Loop:</strong>
+        <span style="color: var(--accent); font-weight: 600;">Question &rarr; Explore &rarr; Visualize &rarr; Interpret &rarr; Next Question</span>
+        <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+          <button class="action-btn" id="story-prev">&larr; Prev Step</button>
+          <span id="story-counter" style="padding: 0.4rem 0.6rem; font-weight: 700;">Step 1 / 5</span>
+          <button class="action-btn" id="story-next">Next Step &rarr;</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="box">
+          <h3 id="story-title">Step 1</h3>
+          <img id="story-img" src="" alt="Story chart" style="width:100%; border-radius:8px; background:#fff; cursor:zoom-in;" />
+        </div>
+        <div class="box" style="display:flex; flex-direction:column; gap:0.8rem;">
+          <h3>Detective Investigation Log</h3>
+          <div><strong style="color:var(--accent);">1. Question:</strong> <span id="story-q"></span></div>
+          <div><strong style="color:var(--warn);">2. Explore:</strong> <span id="story-exp"></span></div>
+          <div><strong style="color:var(--good);">3. Interpret:</strong> <span id="story-int"></span></div>
+          <div><strong style="color:#a78bfa;">4. Next Question:</strong> <span id="story-nextq"></span></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Spot-the-Lie Lab: Misleading vs. Honest Visualizations</h3>
+        <p style="color:var(--muted); margin-top:0;">Compare the two charts below — both plot the exact same regional revenue totals, yet one tricks the eye by cutting off the bottom of the Y-axis.</p>
+        <img src="../reports/charts/12_misleading_vs_honest.png" alt="Misleading vs Honest Y-axis" style="width:100%; max-width:900px; border-radius:8px; background:#fff; display:block; margin: 0 auto;" />
+      </div>
+    </section>
+
+    <!-- TAB 5: DETECTIVE QUIZ & BRIEF -->
     <section id="tab-challenge" class="panel">
       <div id="quiz-container"></div>
       <div class="box">
@@ -405,8 +440,19 @@
       { file: "06_category_boxplot.png", group: "seaborn", title: "06. Category Spread (Boxplot)", desc: "Shows median line, middle 50% (IQR box), and whiskers for each category." },
       { file: "07_delivery_violin.png", group: "seaborn", title: "07. Delivery Days by Region (Violin)", desc: "Combines boxplot summary with KDE density width so you see where delivery times cluster." },
       { file: "08_discount_regplot.png", group: "seaborn", title: "08. Discount % vs. Order Total", desc: "Regression fit testing whether higher discounts correlate with larger order totals." },
-      { file: "09_correlation_heatmap.png", group: "seaborn", title: "09. Correlation Heatmap", desc: "Pairwise Pearson correlations (-1 to +1) across numeric columns. Clues, not causation!" }
+      { file: "09_correlation_heatmap.png", group: "seaborn", title: "09. Correlation Heatmap", desc: "Pairwise Pearson correlations (-1 to +1) across numeric columns. Clues, not causation!" },
+      { file: "11_category_region_composition.png", group: "story", title: "11. Category-Region Composition (100% Stacked)", desc: "Part-to-whole composition chart showing how each region's revenue splits across product categories." },
+      { file: "12_misleading_vs_honest.png", group: "story", title: "12. Misleading vs. Honest Y-Axis", desc: "Demonstrates how a truncated Y-axis exaggerates a minor regional gap vs. an honest zero baseline." }
     ];
+
+    const STORY_STEPS = [
+      { file: "03_order_amount_hist.png", title: "Step 1: Check Data Trustworthiness (Histogram)", q: "Is our order data clean and symmetric, or are extremes distorting the average?", exp: "Inspect raw vs. clean distribution and compare Mean vs. Median.", interp: "Order amounts are right-skewed; extreme outliers pull the Mean far above the typical Median order.", nextq: "Once extremes are flagged, which product category drives the most revenue?" },
+      { file: "02_category_revenue_bar.png", title: "Step 2: Identify the Top Revenue Driver (Bar Chart)", q: "Which product category generates the highest clean revenue?", exp: "Group clean orders by category and sum total_amount.", interp: "Electronics leads total revenue ahead of Home, Clothing, and Books.", nextq: "Does Electronics dominate equally in every region, or does the mix vary?" },
+      { file: "11_category_region_composition.png", title: "Step 3: Inspect Part-to-Whole Mix (Composition Chart)", q: "What is the category share (%) inside each region?", exp: "Build a 100% stacked bar chart of category revenue within each region.", interp: "You can compare regional composition fairly without being fooled by total volume differences.", nextq: "Are higher discounts actually driving larger order totals?" },
+      { file: "08_discount_regplot.png", title: "Step 4: Test the Discount Hypothesis (Regression Plot)", q: "Do higher discounts lead to noticeably bigger order totals?", exp: "Plot discount_pct vs. total_amount with a linear regression fit and check Pearson r.", interp: "The flat/weak slope shows discounts alone do not strongly predict bigger orders.", nextq: "If discounts aren't the main lever, are shipping delays hurting specific regions?" },
+      { file: "07_delivery_violin.png", title: "Step 5: Pinpoint Operational Bottlenecks (Violin Plot)", q: "Which region has the slowest or widest delivery-time distribution?", exp: "Compare delivery_days density and medians across North, South, East, and West.", interp: "The violin plot reveals both median delivery time and where orders cluster.", nextq: "Action: Audit carrier SLAs in the slowest region and present your 3-finding brief!" }
+    ];
+    let storyIdx = 0;
 
     const ANS_STORIES = {
       I: "Dataset I is a textbook linear relationship. A straight regression line summarizes the data fairly.",
@@ -776,8 +822,33 @@
       renderLab();
       renderAnscombe();
       renderGallery("all");
+      renderStory();
       renderQuiz();
     });
+
+    function renderStory() {
+      const s = STORY_STEPS[storyIdx];
+      document.getElementById("story-counter").textContent = `Step ${storyIdx + 1} / ${STORY_STEPS.length}`;
+      document.getElementById("story-title").textContent = s.title;
+      const img = document.getElementById("story-img");
+      img.src = "../reports/charts/" + s.file;
+      img.onclick = () => {
+        const idx = CHARTS.findIndex((c) => c.file === s.file);
+        if (idx >= 0) openLightbox(idx);
+      };
+      document.getElementById("story-q").textContent = s.q;
+      document.getElementById("story-exp").textContent = s.exp;
+      document.getElementById("story-int").textContent = s.interp;
+      document.getElementById("story-nextq").textContent = s.nextq;
+    }
+    document.getElementById("story-prev").onclick = () => {
+      storyIdx = (storyIdx - 1 + STORY_STEPS.length) % STORY_STEPS.length;
+      renderStory();
+    };
+    document.getElementById("story-next").onclick = () => {
+      storyIdx = (storyIdx + 1) % STORY_STEPS.length;
+      renderStory();
+    };
   </script>
 </body>
 </html>

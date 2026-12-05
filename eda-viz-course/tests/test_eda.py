@@ -15,8 +15,10 @@ sys.path.insert(0, str(ROOT_DIR / "src"))
 from anscombe_demo import compute_anscombe_stats, plot_anscombe
 from clean_and_group import build_group_summary, clean_retail_orders
 from eda_inspector import inspect_dataset
+from eda_story_walkthrough import build_story_steps
 from visualize_matplotlib import generate_matplotlib_charts
 from visualize_seaborn import generate_seaborn_charts
+from visualize_story import generate_story_charts
 
 
 class TestEdaPipeline(unittest.TestCase):
@@ -62,16 +64,20 @@ class TestEdaPipeline(unittest.TestCase):
 
             mpl_paths = generate_matplotlib_charts(clean_csv=clean_csv, out_dir=tmp)
             sns_paths = generate_seaborn_charts(clean_csv=clean_csv, out_dir=tmp)
+            story_paths = generate_story_charts(clean_csv=clean_csv, out_dir=tmp)
             anscombe_path = plot_anscombe(
                 csv_path=ROOT_DIR / "data" / "raw" / "anscombe_quartet.csv",
                 out_path=tmp / "anscombe.png",
             )
 
-            all_paths = [*mpl_paths, *sns_paths, anscombe_path]
-            self.assertEqual(len(all_paths), 10)
+            all_paths = [*mpl_paths, *sns_paths, *story_paths, anscombe_path]
+            self.assertEqual(len(all_paths), 12)
             for p in all_paths:
                 self.assertTrue(p.exists(), f"Missing chart: {p}")
                 self.assertGreater(p.stat().st_size, 1000, f"Empty chart: {p}")
+
+            steps = build_story_steps(clean_csv=clean_csv)
+            self.assertEqual(len(steps), 5)
 
 
 if __name__ == "__main__":

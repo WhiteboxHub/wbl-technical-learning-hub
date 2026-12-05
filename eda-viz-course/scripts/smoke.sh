@@ -29,6 +29,8 @@ echo "Running smoke check with $PY_BIN..."
 "$PY_BIN" src/eda_inspector.py >/dev/null
 "$PY_BIN" src/clean_and_group.py >/dev/null
 "$PY_BIN" src/anscombe_demo.py >/dev/null
+"$PY_BIN" src/visualize_story.py >/dev/null
+"$PY_BIN" src/eda_story_walkthrough.py >/dev/null
 "$PY_BIN" -m unittest discover -s tests -v
 
 for f in \
@@ -36,7 +38,9 @@ for f in \
   "reports/eda_summary.json" \
   "reports/group_summary.json" \
   "reports/anscombe_stats.json" \
-  "reports/charts/10_anscombe_quartet.png"; do
+  "reports/charts/10_anscombe_quartet.png" \
+  "reports/charts/11_category_region_composition.png" \
+  "reports/charts/12_misleading_vs_honest.png"; do
   if [[ ! -s "$f" ]]; then
     echo "ERROR: Missing or empty expected artifact: $f" >&2
     exit 1
