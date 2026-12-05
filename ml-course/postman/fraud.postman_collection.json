@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "Fraud Detection MLOps API (course)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection for the Production ML & MLOps course. Start the stack with scripts/setup.sh or scripts/setup.ps1 first."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "0 Health & Model Info",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /v1/model-info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/v1/model-info", "host": ["{{base_url}}"], "path": ["v1", "model-info"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has 12 features', () => pm.expect(pm.response.json().features.length).to.eql(12));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /metrics (Prometheus)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/metrics", "host": ["{{base_url}}"], "path": ["metrics"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('exposes fraud_max_psi', () => pm.expect(pm.response.text()).to.include('fraud_max_psi'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 Prediction & Validation",
+      "item": [
+        {
+          "name": "Predict high-risk transaction (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/predict", "host": ["{{base_url}}"], "path": ["v1", "predict"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2400,\n  \"hour_of_day\": 2,\n  \"merchant_risk_score\": 0.88,\n  \"tx_velocity_24h\": 6,\n  \"distance_from_home_km\": 410,\n  \"is_international\": 1,\n  \"card_present\": 0,\n  \"account_age_days\": 45\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('flagged as fraud', () => pm.expect(pm.response.json().is_fraud).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Predict low-risk transaction (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/predict", "host": ["{{base_url}}"], "path": ["v1", "predict"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 25,\n  \"hour_of_day\": 14,\n  \"merchant_risk_score\": 0.08,\n  \"tx_velocity_24h\": 1,\n  \"distance_from_home_km\": 3,\n  \"is_international\": 0,\n  \"card_present\": 1,\n  \"account_age_days\": 900\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('low risk', () => pm.expect(pm.response.json().risk_band).to.eql('LOW'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject malformed transaction -> 422",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/predict", "host": ["{{base_url}}"], "path": ["v1", "predict"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -50,\n  \"hour_of_day\": 27\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Rollback & Threshold Tuning",
+      "item": [
+        {
+          "name": "Raise threshold to 0.85",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/rollback", "host": ["{{base_url}}"], "path": ["v1", "rollback"] },
+            "body": { "mode": "raw", "raw": "{\n  \"threshold\": 0.85,\n  \"restore_baseline\": false\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('threshold is 0.85', () => pm.expect(pm.response.json().threshold).to.eql(0.85));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore baseline model & threshold",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/rollback", "host": ["{{base_url}}"], "path": ["v1", "rollback"] },
+            "body": { "mode": "raw", "raw": "{\n  \"restore_baseline\": true\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('threshold restored to 0.35', () => pm.expect(pm.response.json().threshold).to.eql(0.35));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 Monitoring, Drift & Feedback",
+      "item": [
+        {
+          "name": "Reset monitor window",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{base_url}}/v1/monitor/reset", "host": ["{{base_url}}"], "path": ["v1", "monitor", "reset"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('status is 200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Simulate clean traffic -> HEALTHY",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/monitor/simulate", "host": ["{{base_url}}"], "path": ["v1", "monitor", "simulate"] },
+            "body": { "mode": "raw", "raw": "{\n  \"n\": 100,\n  \"data_drift\": false,\n  \"concept_drift\": false,\n  \"seed\": 11\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status HEALTHY', () => pm.expect(pm.response.json().overall_status).to.eql('HEALTHY'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Simulate data drift -> ALERT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/monitor/simulate", "host": ["{{base_url}}"], "path": ["v1", "monitor", "simulate"] },
+            "body": { "mode": "raw", "raw": "{\n  \"n\": 120,\n  \"data_drift\": true,\n  \"concept_drift\": false,\n  \"seed\": 202\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ALERT', () => pm.expect(pm.response.json().overall_status).to.eql('ALERT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read drift report (GET /v1/monitor/drift)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/v1/monitor/drift", "host": ["{{base_url}}"], "path": ["v1", "monitor", "drift"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('status is 200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Record delayed ground truth (POST /v1/feedback)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/v1/feedback", "host": ["{{base_url}}"], "path": ["v1", "feedback"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 45,\n  \"hour_of_day\": 13,\n  \"merchant_risk_score\": 0.15,\n  \"tx_velocity_24h\": 2,\n  \"distance_from_home_km\": 4,\n  \"is_international\": 0,\n  \"card_present\": 1,\n  \"account_age_days\": 1200,\n  \"actual_is_fraud\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('feedback recorded', () => pm.expect(pm.response.json().recorded).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
