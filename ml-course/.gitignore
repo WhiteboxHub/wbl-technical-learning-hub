@@ -9,7 +9,8 @@ mlartifacts/
 .practice/
 .candidate/
 artifacts/
-data/
+data/*
+!data/transactions.csv
 .dvc/cache/
 .dvc/tmp/
 .dvc-local-remote/

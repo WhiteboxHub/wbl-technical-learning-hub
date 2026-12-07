@@ -8,7 +8,8 @@ stages:
       - data.n_rows
       - data.random_state
     outs:
-      - data/transactions.csv
+      - data/transactions.csv:
+          cache: false
 
   train:
     cmd: python -m fraud_system.train --data data/transactions.csv --params params.yaml

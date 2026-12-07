@@ -25,7 +25,7 @@ Explain why Git cannot version large datasets, use DVC `.dvc` pointers and remot
   ls -lh data/transactions.csv dvc.yaml dvc.lock
   head -n 25 dvc.lock                     # PowerShell: Get-Content dvc.lock -Head 25
   ```
-  **Point out:** `data/` and `artifacts/` are in `.gitignore`; Git only commits `dvc.yaml`, `dvc.lock`, and `.dvc` pointer files (a few hundred bytes of MD5 hashes).
+  **Point out:** `artifacts/` and extra files under `data/` stay in `.gitignore`; only the tiny `69 KB` `data/transactions.csv` starter snapshot is committed here so cloned laptops can start immediately (`cache: false` in `dvc.yaml`), whereas in real production large datasets stay out of Git and only `dvc.yaml`, `dvc.lock`, and `.dvc` pointer files go into Git.
 - **Ask:**
   - Q: Why not just commit a 500 MB training CSV into Git? — A: Every historical version stays in `.git` forever, bloating clones and giving no pipeline dependency tracking.
   - Q: If you run `git push` after `dvc add data/transactions.csv`, did your CSV upload to GitHub? — A: No; only the tiny `.dvc` receipt went to GitHub. `dvc push` uploads the actual data to the DVC remote.
