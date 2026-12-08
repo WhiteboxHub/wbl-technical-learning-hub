@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Bistro Capstone: AWS CloudFormation Template for Week 1 Live Demo'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: production
+    Description: Environment name
+
+Resources:
+  BistroVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: bistro-cfn-vpc
+        - Key: StoryAnchor
+          Value: The-Rented-Workshop
+
+  BistroSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref BistroVPC
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: bistro-cfn-subnet
+
+  BistroInternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  BistroVPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref BistroVPC
+      InternetGatewayId: !Ref BistroInternetGateway
+
+  BistroRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref BistroVPC
+
+  BistroDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: BistroVPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref BistroRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref BistroInternetGateway
+
+  BistroSubnetRouteTableAssoc:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref BistroSubnet
+      RouteTableId: !Ref BistroRouteTable
+
+  BistroSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTP traffic to Bistro demo
+      VpcId: !Ref BistroVPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 8000
+          ToPort: 8000
+          CidrIp: 0.0.0.0/0
+
+  BistroReceiptsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+Outputs:
+  VPCId:
+    Value: !Ref BistroVPC
+  BucketName:
+    Value: !Ref BistroReceiptsBucket

@@ -1,0 +1,134 @@
+name: Capstone CI/CD Pipeline - Opening Night Deployment
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: bistro-api
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Stage 1: Quality Gate & Automated Testing
+  # ----------------------------------------------------------------------------
+  test:
+    name: Lint, Test & Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Syntax & Lint Check (flake8)
+        run: |
+          # Stop the build if there are Python syntax errors or undefined names
+          flake8 app tests --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Exit-zero treats all errors as warnings
+          flake8 app tests --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+      - name: Run Pytest Suite with Coverage
+        run: |
+          pytest tests/ -v --cov=app --cov-report=term-missing
+
+  # ----------------------------------------------------------------------------
+  # Stage 2: Security & Zero Secret Verification
+  # ----------------------------------------------------------------------------
+  security-audit:
+    name: Security & Secret Leak Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify Zero Hardcoded Cloud Keys
+        run: |
+          echo "Scanning codebase for leaked AWS credentials..."
+          ! grep -rE "AKIA[0-9A-Z]{16}" . || (echo "FAILED: Leaked AWS Access Key detected!" && exit 1)
+          echo "No exposed credentials detected. Clean security check."
+
+  # ----------------------------------------------------------------------------
+  # Stage 3: Container Build (Thursday - The Shipping Container)
+  # ----------------------------------------------------------------------------
+  build-container:
+    name: Build & Verify Docker Image
+    needs: [test, security-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        run: |
+          docker build \
+            --tag ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} \
+            --tag ${{ env.IMAGE_NAME }}:latest \
+            .
+
+      - name: Test Container Healthcheck Locally
+        run: |
+          docker run -d --name test-api-container -p 8000:8000 ${{ env.IMAGE_NAME }}:latest
+          sleep 5
+          docker ps
+          curl --fail --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/healthz/live || (docker logs test-api-container && exit 1)
+          docker stop test-api-container && docker rm test-api-container
+
+  # ----------------------------------------------------------------------------
+  # Stage 4: Kubernetes Manifest & Deployment Validation (Friday AM)
+  # ----------------------------------------------------------------------------
+  k8s-validate-and-deploy:
+    name: Validate K8s Manifests & Deploy
+    needs: build-container
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Validate Kubernetes Manifests with Kustomize
+        run: |
+          kubectl kustomize k8s/ > /tmp/rendered-k8s.yaml
+          test -s /tmp/rendered-k8s.yaml
+          for kind in Namespace ConfigMap Secret Service Deployment HorizontalPodAutoscaler Ingress; do
+            grep -q "kind: $kind" /tmp/rendered-k8s.yaml || (echo "Missing kind: $kind" && exit 1)
+          done
+          echo "All Kubernetes manifests rendered and validated cleanly."
+
+  # ----------------------------------------------------------------------------
+  # Stage 5: Live Smoke Test ("Opening Night" Guest Request Simulation)
+  # ----------------------------------------------------------------------------
+  smoke-test:
+    name: Live Demo Smoke Test
+    needs: k8s-validate-and-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run Automated Health Check & Guest Traffic Script
+        run: |
+          pip install -r requirements.txt
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          curl --fail --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/healthz/live
+          python scripts/health_check.py
+          python scripts/demo_traffic.py --count 5
