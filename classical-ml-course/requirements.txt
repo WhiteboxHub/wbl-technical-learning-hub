@@ -1,0 +1,10 @@
+# Core runtime & testing (all scripts, demos, exercises, and tests run with these alone)
+numpy>=1.26.0
+scikit-learn>=1.4.0
+scipy>=1.11.0
+pytest>=8.0.0
+
+# Optional enhancements (course demos use stdlib + numpy ASCII charts by default,
+# so nothing breaks if pandas or matplotlib are absent)
+# pandas>=2.1.0
+# matplotlib>=3.8.0
