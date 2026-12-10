@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinPulse — EDA, Baseline &amp; Exit Gate Studio</title>
+  <style>
+    :root {
+      --bg:#f4f1ea; --paper:#fffdf9; --ink:#1c1917; --muted:#57534e;
+      --border:#e7e5e4; --brand:#0f766e; --brand-soft:#ccfbf1;
+      --warn:#b45309; --warn-soft:#fef3c7; --bad:#b91c1c; --bad-soft:#fee2e2;
+      --ok:#15803d; --ok-soft:#dcfce7;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.5 "Inter", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+    .topbar { background:var(--paper); border-bottom:1px solid var(--border); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .topbar h1 { margin:0; font-size:1.2rem; letter-spacing:-0.01em; }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; background:var(--ok-soft); color:var(--ok); }
+    .pill.bad { background:var(--bad-soft); color:var(--bad); }
+    .stepper { max-width:1120px; margin:16px auto 0; padding:0 20px; display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+    .step { background:var(--paper); border:1px solid var(--border); border-left:4px solid var(--brand); border-radius:8px; padding:8px 12px; font-size:0.8rem; }
+    .step b { display:block; color:var(--brand); }
+    .wrap { max-width:1120px; margin:16px auto 32px; padding:0 20px; display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
+    @media (max-width: 860px) { .wrap { grid-template-columns:1fr; } .stepper { grid-template-columns:1fr 1fr; } }
+    .panel { background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 6px; font-size:1.05rem; }
+    .sub { color:var(--muted); font-size:0.84rem; margin-bottom:12px; }
+    button { font:inherit; font-weight:600; padding:7px 14px; border-radius:7px; border:1px solid var(--brand); background:var(--brand); color:#fff; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--brand); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    table { width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:10px; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; background:#fafaf9; }
+    .bar-track { background:#e7e5e4; height:8px; border-radius:4px; overflow:hidden; width:100%; }
+    .bar-fill { height:100%; background:var(--brand); }
+    .bar-fill.warn { background:var(--warn); }
+    .alert { padding:10px 12px; border-radius:8px; font-size:0.84rem; margin-top:10px; background:var(--warn-soft); color:var(--warn); border:1px solid #fde68a; }
+    .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:12px 0; }
+    .kpi { background:#fafaf9; border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; }
+    .kpi span { display:block; font-size:0.75rem; color:var(--muted); }
+    .kpi strong { font-size:1.15rem; }
+    .cm { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; margin-top:10px; font-size:0.82rem; text-align:center; }
+    .cm .cell { padding:10px; border-radius:6px; background:#f5f5f4; font-weight:600; }
+    .cm .tp { background:var(--ok-soft); color:var(--ok); }
+    .cm .fn { background:var(--bad-soft); color:var(--bad); }
+    .gate-item { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-size:0.84rem; }
+    .field { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    label { font-size:0.8rem; color:var(--muted); display:block; }
+    input, select { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font:inherit; background:#fff; margin-top:2px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>FinPulse Studio — EDA → Baseline → Exit Gate</h1>
+      <small style="color:var(--muted)">Dataset: <code>finpulse_raw.csv</code> (1,000 loan applications) · API: <code>:8000</code></small>
+    </div>
+    <div class="row">
+      <span id="healthPill" class="pill">Checking…</span>
+      <button class="ghost" id="refreshBtn" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <div class="stepper">
+    <div class="step"><b>1. Problem</b>Imbalanced default risk (~23%)</div>
+    <div class="step"><b>2. EDA</b>Missingness, outliers &amp; leakage</div>
+    <div class="step"><b>3. Split &amp; Prep</b>Stratified + ColumnTransformer</div>
+    <div class="step"><b>4. Baseline</b>Dummy vs LogReg vs RF</div>
+    <div class="step"><b>5. Exit Gate</b>5 automated quality checks</div>
+  </div>
+
+  <div class="wrap">
+    <div>
+      <section class="panel">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>Stage 1–2: Dataset Profile &amp; Leakage Scan</h2>
+            <div class="sub">Inspect raw columns, missing values, and post-outcome traps before modeling.</div>
+          </div>
+          <button id="loadEdaBtn" type="button">Load EDA</button>
+        </div>
+        <div id="edaSummaryBox"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Column</th><th>Type</th><th>Missing</th><th>Unique</th><th>Range / Top</th></tr></thead>
+            <tbody id="colRows"><tr><td colspan="5" style="color:var(--muted)">Click "Load EDA" to inspect finpulse_raw.csv</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Stage 3–4: Baseline Comparison &amp; Confusion Matrix</h2>
+        <div class="sub">Compare Dummy floor against leak-free LogisticRegression &amp; RandomForest pipelines.</div>
+        <div class="row">
+          <select id="modelKind" style="width:auto;">
+            <option value="dummy">DummyClassifier (majority)</option>
+            <option value="logreg" selected>LogisticRegression (balanced)</option>
+            <option value="rf">RandomForest (balanced)</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:4px;"><input id="incLeakage" type="checkbox" style="width:auto;margin:0;"> Include leakage col</label>
+          <label style="display:flex;align-items:center;gap:4px;"><input id="stratify" type="checkbox" checked style="width:auto;margin:0;"> Stratified split</label>
+          <button id="trainBtn" type="button">Train &amp; Save</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span>ROC-AUC</span><strong id="kAuc">—</strong></div>
+          <div class="kpi"><span>F1 (Default)</span><strong id="kF1">—</strong></div>
+          <div class="kpi"><span>Recall</span><strong id="kRec">—</strong></div>
+          <div class="kpi"><span>Accuracy</span><strong id="kAcc">—</strong></div>
+        </div>
+        <div id="cmBox"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2>Stage 5: Exit Gate Audit</h2>
+            <div class="sub">Must pass all 5 checks on the saved <code>baseline.joblib</code>.</div>
+          </div>
+          <button id="gateBtn" type="button">Run Audit</button>
+        </div>
+        <div id="gateBanner" style="margin-top:8px;"></div>
+        <div id="gateList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Live Loan Risk Scorer</h2>
+        <div class="sub">Sanity-check how the saved baseline scores a single application.</div>
+        <div class="field">
+          <label>Annual Income ($)<input id="income" type="number" value="58000"></label>
+          <label>Loan Amount ($)<input id="loan" type="number" value="16000"></label>
+          <label>Credit Score<input id="score" type="number" value="670"></label>
+          <label>DTI Ratio (0–1)<input id="dti" type="number" step="0.01" value="0.30"></label>
+        </div>
+        <label style="margin-top:8px;">Employment Type
+          <select id="emp">
+            <option value="Full-Time">Full-Time</option>
+            <option value="Part-Time">Part-Time</option>
+            <option value="Self-Employed">Self-Employed</option>
+            <option value="Unemployed">Unemployed</option>
+          </select>
+        </label>
+        <button id="predictBtn" type="button" style="margin-top:12px;">Score Application</button>
+        <div id="predictOut" style="margin-top:10px;font-weight:600;"></div>
+      </section>
+    </div>
+  </div>
+
+<script>
+const API = "http://localhost:8000";
+
+async function checkHealth() {
+  const pill = document.getElementById("healthPill");
+  try {
+    const r = await fetch(`${API}/health`);
+    const d = await r.json();
+    pill.textContent = d.status === "ok" ? "API Ready" : "Unhealthy";
+    pill.className = d.status === "ok" ? "pill" : "pill bad";
+  } catch {
+    pill.textContent = "API Unreachable";
+    pill.className = "pill bad";
+  }
+}
+
+async function loadEda() {
+  const [sumRes, colRes] = await Promise.all([fetch(`${API}/eda/summary`), fetch(`${API}/eda/columns`)]);
+  const sum = await sumRes.json();
+  const cols = (await colRes.json()).columns;
+
+  const defPct = ((sum.target_balance["1"] || 0) * 100).toFixed(1);
+  const leak = sum.leakage_suspects.map(s => `${s.column} (|r|=${s.abs_corr})`).join(", ") || "None";
+  document.getElementById("edaSummaryBox").innerHTML = `
+    <div style="font-size:0.84rem;">
+      <strong>Rows:</strong> ${sum.rows} · <strong>Columns:</strong> ${sum.columns} · <strong>Default rate:</strong> ${defPct}%
+      <div class="bar-track" style="margin-top:4px;"><div class="bar-fill" style="width:${defPct}%"></div></div>
+    </div>
+    <div class="alert"><strong>Leakage Scan Alert:</strong> ${leak}</div>
+  `;
+
+  document.getElementById("colRows").innerHTML = cols.map(c => {
+    const range = c.min !== undefined ? `${c.min} .. ${c.max} (med ${c.median})` : `top: ${c.top}`;
+    return `<tr><td><b>${c.column}</b></td><td>${c.dtype}</td><td>${c.missing}</td><td>${c.unique}</td><td>${range}</td></tr>`;
+  }).join("");
+}
+
+async function runTrain() {
+  const r = await fetch(`${API}/baseline/train`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model_kind: document.getElementById("modelKind").value,
+      include_leakage: document.getElementById("incLeakage").checked,
+      stratify: document.getElementById("stratify").checked,
+      save: true,
+    }),
+  });
+  const d = await r.json();
+  const m = d.metrics;
+  document.getElementById("kAuc").textContent = m.roc_auc;
+  document.getElementById("kF1").textContent = m.f1;
+  document.getElementById("kRec").textContent = m.recall;
+  document.getElementById("kAcc").textContent = m.accuracy;
+  const [[tn, fp], [fn, tp]] = m.confusion_matrix;
+  document.getElementById("cmBox").innerHTML = `
+    <div class="cm">
+      <div></div><div><b>Pred: 0 (OK)</b></div><div><b>Pred: 1 (Default)</b></div>
+      <div><b>Actual: 0</b></div><div class="cell tp">TN: ${tn}</div><div class="cell">FP: ${fp}</div>
+      <div><b>Actual: 1</b></div><div class="cell fn">FN: ${fn}</div><div class="cell tp">TP: ${tp}</div>
+    </div>
+  `;
+}
+
+async function runGate() {
+  const r = await fetch(`${API}/exit-gate/check`, { method: "POST" });
+  const d = await r.json();
+  const ok = d.exit_gate_status === "PASS";
+  document.getElementById("gateBanner").innerHTML =
+    `<span class="pill ${ok ? "" : "bad"}">EXIT GATE: ${d.exit_gate_status} (${d.model_kind})</span>`;
+  document.getElementById("gateList").innerHTML = d.checks.map(c => `
+    <div class="gate-item">
+      <div><b>${c.name}</b><br><small style="color:var(--muted)">${c.detail}</small></div>
+      <span class="pill ${c.passed ? "" : "bad"}">${c.passed ? "PASS" : "FAIL"}</span>
+    </div>
+  `).join("");
+}
+
+async function runPredict() {
+  const r = await fetch(`${API}/baseline/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      age: 34,
+      annual_income: Number(document.getElementById("income").value),
+      loan_amount: Number(document.getElementById("loan").value),
+      credit_score: Number(document.getElementById("score").value),
+      dti_ratio: Number(document.getElementById("dti").value),
+      employment_type: document.getElementById("emp").value,
+      home_ownership: "RENT",
+    }),
+  });
+  const d = await r.json();
+  const pct = (d.default_probability * 100).toFixed(1);
+  document.getElementById("predictOut").innerHTML =
+    `<span class="pill ${d.predicted_default ? "bad" : ""}">Default Probability: ${pct}% (${d.predicted_default ? "HIGH RISK" : "LOW RISK"})</span>`;
+}
+
+document.getElementById("loadEdaBtn").onclick = loadEda;
+document.getElementById("trainBtn").onclick = runTrain;
+document.getElementById("gateBtn").onclick = runGate;
+document.getElementById("predictBtn").onclick = runPredict;
+document.getElementById("refreshBtn").onclick = checkHealth;
+
+checkHealth();
+loadEda();
+runTrain();
+runGate();
+</script>
+</body>
+</html>
