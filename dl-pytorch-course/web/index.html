@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopSense — PyTorch Playground</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --fg:#0f172a; --muted:#475569; --line:#cbd5e1; --accent:#2563eb; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width:980px; margin:0 auto; padding:20px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+    h1 { font-size:1.4rem; margin:0; }
+    h2 { font-size:1.05rem; margin:0 0 10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin:8px 0 4px; }
+    input, select, textarea, button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; }
+    input, select, textarea { width:100%; background:#fff; }
+    button { background:var(--accent); color:#fff; border:none; cursor:pointer; margin-top:10px; }
+    button.secondary { background:#e2e8f0; color:var(--fg); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    pre { background:#0f172a; color:#e2e8f0; padding:10px; border-radius:6px; overflow-x:auto; font-size:0.82rem; margin:10px 0 0; }
+    canvas { border:1px solid var(--line); background:#000; border-radius:6px; cursor:crosshair; touch-action:none; }
+    small { color:var(--muted); }
+    .err { color:var(--err); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>ShopSense — PyTorch Playground</h1>
+      <small>API: <code id="apiUrl">http://localhost:8000</code> · <span id="healthBadge">checking…</span></small>
+    </div>
+    <button class="secondary" id="refreshHealth" type="button">Refresh Health</button>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Shape Vision (CNN, 28×28)</h2>
+      <small>Draw a circle, square, or cross, or click a preset.</small>
+      <div style="margin:10px 0;">
+        <canvas id="pad" width="196" height="196"></canvas>
+      </div>
+      <div class="row">
+        <button id="predictShape" type="button">Classify Shape</button>
+        <button class="secondary" id="clearPad" type="button">Clear</button>
+        <button class="secondary" data-preset="circle" type="button">Circle</button>
+        <button class="secondary" data-preset="square" type="button">Square</button>
+        <button class="secondary" data-preset="cross" type="button">Cross</button>
+      </div>
+      <pre id="shapeOut">Ready.</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Customer Churn (MLP + BatchNorm)</h2>
+      <label>Days since last order <input id="days" type="number" value="45"></label>
+      <label>Support tickets <input id="tickets" type="number" value="3"></label>
+      <label>Average spend ($) <input id="spend" type="number" value="60"></label>
+      <label>App sessions <input id="sessions" type="number" value="4"></label>
+      <button id="predictChurn" type="button">Predict Churn</button>
+      <pre id="churnOut">Ready.</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Review Sentiment (Embedding + GRU)</h2>
+      <label>Short product review
+        <textarea id="reviewText" rows="3">fast delivery great quality</textarea>
+      </label>
+      <button id="predictSentiment" type="button">Analyze Sentiment</button>
+      <pre id="sentimentOut">Ready.</pre>
+    </section>
+
+    <section class="card">
+      <h2>4. Live Training Demo</h2>
+      <label>Task
+        <select id="trainTask">
+          <option value="delivery">delivery (LinearRegressionNet)</option>
+          <option value="churn">churn (ChurnMLP)</option>
+          <option value="shape">shape (ShapeCNN)</option>
+          <option value="sentiment">sentiment (ReviewGRU)</option>
+        </select>
+      </label>
+      <label>Epochs <input id="trainEpochs" type="number" value="15" min="1" max="100"></label>
+      <label>Learning rate <input id="trainLr" type="number" step="0.001" value="0.02"></label>
+      <button id="runTrain" type="button">Run Training</button>
+      <pre id="trainOut">Ready.</pre>
+    </section>
+  </div>
+</main>
+
+<script>
+const API = "http://localhost:8000";
+
+async function checkHealth() {
+  const el = document.getElementById("healthBadge");
+  try {
+    const r = await fetch(`${API}/health`);
+    const d = await r.json();
+    el.textContent = `PyTorch ${d.torch_version}` + (d.fault_mode ? ` · FAULT: ${d.fault_mode}` : " · healthy");
+    el.className = d.fault_mode ? "err" : "";
+  } catch (e) {
+    el.textContent = "API unreachable";
+    el.className = "err";
+  }
+}
+
+const canvas = document.getElementById("pad");
+const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#000";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+let drawing = false;
+
+function drawAt(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.fill();
+}
+canvas.addEventListener("pointerdown", e => { drawing = true; drawAt(e); });
+canvas.addEventListener("pointermove", e => { if (drawing) drawAt(e); });
+window.addEventListener("pointerup", () => { drawing = false; });
+
+document.getElementById("clearPad").onclick = () => {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+};
+
+document.querySelectorAll("[data-preset]").forEach(btn => {
+  btn.onclick = () => {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 14;
+    const kind = btn.dataset.preset;
+    if (kind === "circle") {
+      ctx.beginPath();
+      ctx.arc(98, 98, 52, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === "square") {
+      ctx.strokeRect(46, 46, 104, 104);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(98, 38); ctx.lineTo(98, 158);
+      ctx.moveTo(38, 98); ctx.lineTo(158, 98);
+      ctx.stroke();
+    }
+  };
+});
+
+function downsample28() {
+  const tmp = document.createElement("canvas");
+  tmp.width = 28; tmp.height = 28;
+  const tctx = tmp.getContext("2d");
+  tctx.drawImage(canvas, 0, 0, 28, 28);
+  const data = tctx.getImageData(0, 0, 28, 28).data;
+  const grid = [];
+  for (let y = 0; y < 28; y++) {
+    const row = [];
+    for (let x = 0; x < 28; x++) {
+      row.push(Number((data[(y * 28 + x) * 4] / 255).toFixed(3)));
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+
+async function postJson(path, body, outId) {
+  const out = document.getElementById(outId);
+  out.textContent = "Running…";
+  try {
+    const r = await fetch(`${API}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const text = await r.text();
+    out.textContent = `HTTP ${r.status}\n` + JSON.stringify(JSON.parse(text), null, 2);
+  } catch (e) {
+    out.textContent = `Error: ${e.message}`;
+  }
+}
+
+document.getElementById("predictShape").onclick = () =>
+  postJson("/predict/shape", { pixels: downsample28() }, "shapeOut");
+
+document.getElementById("predictChurn").onclick = () =>
+  postJson("/predict/churn", {
+    days_since_order: Number(document.getElementById("days").value),
+    support_tickets: Number(document.getElementById("tickets").value),
+    avg_spend: Number(document.getElementById("spend").value),
+    app_sessions: Number(document.getElementById("sessions").value),
+  }, "churnOut");
+
+document.getElementById("predictSentiment").onclick = () =>
+  postJson("/predict/sentiment", { text: document.getElementById("reviewText").value }, "sentimentOut");
+
+document.getElementById("runTrain").onclick = () =>
+  postJson("/train/demo", {
+    task: document.getElementById("trainTask").value,
+    epochs: Number(document.getElementById("trainEpochs").value),
+    lr: Number(document.getElementById("trainLr").value),
+  }, "trainOut");
+
+document.getElementById("refreshHealth").onclick = checkHealth;
+checkHealth();
+</script>
+</body>
+</html>
+
