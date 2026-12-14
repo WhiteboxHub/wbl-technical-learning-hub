@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: restaurant-config
+  labels:
+    app: restaurant-api
+data:
+  # Non-sensitive runtime configuration decoupled from the container image.
+  # Never put passwords, tokens, or AWS keys in a ConfigMap or in Git.
+  APP_NAME: "Restaurant API"
+  APP_ENV: "local-k8s"
+  KITCHEN_SPECIAL: "Chef's Wood-Fired Margherita"

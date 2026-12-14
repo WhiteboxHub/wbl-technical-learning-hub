@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: restaurant-api-ingress
+  labels:
+    app: restaurant-api
+spec:
+  # Street awning / HTTP router: maps external HTTP paths to internal Services.
+  # Requires an Ingress controller addon (e.g., minikube addons enable ingress).
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: restaurant-api
+                port:
+                  number: 80

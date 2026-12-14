@@ -1,0 +1,77 @@
+// Declarative Jenkinsfile for the Restaurant API ("The Assembly Line at the Pass")
+// Demonstrates the exact same Build -> Test -> Deploy stages shown in the CI/CD slides
+// and GitHub Actions workflow (.github/workflows/ci-cd.yml).
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME   = 'restaurant-api'
+        IMAGE_TAG  = "build-${env.BUILD_NUMBER}"
+        // Set DOCKER_REPO in Jenkins Global Env Vars or replace with your Docker Hub namespace
+        IMAGE_NAME = "${env.DOCKER_REPO ?: 'restaurant-api'}:${env.IMAGE_TAG}"
+    }
+
+    stages {
+        stage('1. Build (Docker Image)') {
+            steps {
+                dir('kubernetes-course') {
+                    echo "[Build] Packaging restaurant-api container image: ${IMAGE_NAME}"
+                    sh 'docker build -t "${IMAGE_NAME}" .'
+                }
+            }
+        }
+
+        stage('2. Test (The Taste-Test Gate)') {
+            steps {
+                dir('kubernetes-course') {
+                    echo '[Test] Running pytest inside a clean environment — failures abort deploy!'
+                    sh 'docker run --rm "${IMAGE_NAME}" pytest -v'
+                }
+            }
+        }
+
+        stage('3. Push Image (Optional Registry)') {
+            when {
+                expression { return env.DOCKER_CREDENTIALS_ID?.trim() }
+            }
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: env.DOCKER_CREDENTIALS_ID,
+                    usernameVariable: 'REGISTRY_USER',
+                    passwordVariable: 'REGISTRY_PASS'
+                )]) {
+                    sh '''
+                        echo "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin
+                        docker push "${IMAGE_NAME}"
+                    '''
+                }
+            }
+        }
+
+        stage('4. Deploy to Kubernetes') {
+            steps {
+                dir('kubernetes-course') {
+                    echo '[Deploy] Applying ConfigMap, Deployment (3 replicas), and Service...'
+                    sh '''
+                        kubectl config current-context
+                        kubectl apply -f k8s/configmap.yaml
+                        kubectl apply -f k8s/deployment.yaml
+                        kubectl apply -f k8s/service.yaml
+                        kubectl set image deployment/restaurant-api api="${IMAGE_NAME}"
+                        kubectl rollout status deployment/restaurant-api --timeout=120s
+                        kubectl get deployment,pods,service -l app=restaurant-api
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "OPENING NIGHT READY: Build #${env.BUILD_NUMBER} passed tests and rolled out cleanly."
+        }
+        failure {
+            echo "GATE TRIPPED: Stage failed in Build #${env.BUILD_NUMBER}. Deployment was blocked so unverified code never reaches guests."
+        }
+    }
+}
