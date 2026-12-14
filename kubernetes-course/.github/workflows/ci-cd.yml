@@ -1,0 +1,124 @@
+name: Restaurant API CI/CD (kubernetes-course)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kubernetes-course/**"
+      - ".github/workflows/ci-cd.yml"
+  pull_request:
+    paths:
+      - "kubernetes-course/**"
+      - ".github/workflows/ci-cd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/whiteboxhub/restaurant-api
+
+jobs:
+  # Stage 1 (The Taste Test): runs automated unit + API tests and blocks deploy on failure.
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kubernetes-course
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest gate
+        run: pytest -v
+
+  # Stage 2 (Pack the Dish): builds the container image only after tests pass.
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ github.sha }}
+    defaults:
+      run:
+        working-directory: kubernetes-course
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build container image
+        run: docker build -t "${{ env.IMAGE_NAME }}:${{ github.sha }}" .
+
+      - name: Set up Python 3.12 for manifest check
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Kubernetes manifest YAML structure
+        run: |
+          pip install pyyaml
+          python -c "
+          import pathlib, yaml
+          for path in sorted(pathlib.Path('k8s').glob('*.yaml')):
+              doc = yaml.safe_load(path.read_text(encoding='utf-8'))
+              assert doc.get('apiVersion') and doc.get('kind') and doc['metadata']['name'], path
+              print('Validated:', path, doc['kind'], doc['metadata']['name'])
+          "
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push container image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker push "${{ env.IMAGE_NAME }}:${{ github.sha }}"
+
+  # Stage 3 (Serve to the Tables): deploys only when both test AND build succeeded.
+  deploy:
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.KUBE_CONFIG != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kubernetes-course
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure kubeconfig from repository secret
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.kube"
+          printf '%s' "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+      - name: Deploy ConfigMap, Deployment, and Service
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/deployment.yaml
+          kubectl apply -f k8s/service.yaml
+          kubectl set image deployment/restaurant-api api="${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          kubectl rollout status deployment/restaurant-api --timeout=120s
+          kubectl get deployment,pods,service -l app=restaurant-api
+
+      - name: Smoke test through Kubernetes Service
+        run: |
+          kubectl port-forward service/restaurant-api 8000:80 &
+          PF_PID=$!
+          trap 'kill $PF_PID >/dev/null 2>&1 || true' EXIT
+          sleep 3
+          bash scripts/smoke.sh http://127.0.0.1:8000
