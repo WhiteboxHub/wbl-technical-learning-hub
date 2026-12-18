@@ -1,0 +1,38 @@
+[
+  {
+    "doc_id": "ev-battery-warranty",
+    "title": "EV Battery Pack Warranty and Degradation Policy",
+    "tenant_id": "tenant-ev-north",
+    "track": "ev",
+    "access_role": "all",
+    "source_uri": "kb://ev/warranty-2026.md",
+    "text": "The high-voltage lithium-ion battery pack is covered for 8 years or 100,000 miles, whichever comes first. If usable state-of-health drops below 70 percent within the warranty window, an authorized service center replaces or reconditions degraded modules at zero parts cost. DC fast charging above 80 percent state-of-charge should be limited to long-distance travel to reduce thermal stress and extend cycle life."
+  },
+  {
+    "doc_id": "ev-dc-fast-charging",
+    "title": "DC Fast Charging Thermal Preconditioning Guide",
+    "tenant_id": "tenant-ev-north",
+    "track": "ev",
+    "access_role": "all",
+    "source_uri": "kb://ev/charging-guide.md",
+    "text": "Before arriving at a 250 kW DC fast charger in ambient temperatures below 5 degrees Celsius, route navigation automatically activates battery thermal preconditioning. Preconditioning warms the pack to an optimal 22 to 28 degrees Celsius window, cutting 10-to-80 percent charge time from 48 minutes down to 26 minutes. Peak charge acceptance tapers linearly above 65 percent state-of-charge."
+  },
+  {
+    "doc_id": "ev-fleet-telemetry",
+    "title": "Fleet Telemetry Fault Codes and Thermal Runaway Protocol",
+    "tenant_id": "tenant-ev-north",
+    "track": "ev",
+    "access_role": "engineer",
+    "source_uri": "kb://ev/telemetry-runbook.md",
+    "text": "Fault code BMS-412 indicates a cell-group voltage imbalance exceeding 85 mV under regenerative braking. Dispatchers must flag the vehicle for workshop inspection and disable overnight level-3 fleet charging. Fault code BMS-901 indicates rising internal pack pressure or rapid temperature gradient; drivers receive an immediate pull-over alert and telemetry escalates to safety operations."
+  },
+  {
+    "doc_id": "ev-tenant-south-pricing",
+    "title": "South Region Fleet Partner Rebate Schedule",
+    "tenant_id": "tenant-ev-south",
+    "track": "ev",
+    "access_role": "all",
+    "source_uri": "kb://ev/south-rebate.md",
+    "text": "South Region commercial EV partners receive a confidential tier-B fleet rebate of 4,200 USD per van on orders exceeding 25 units. Contact fleet desk at south-fleet@example-ev.test or 555-019-2834 for contract addendum."
+  }
+]

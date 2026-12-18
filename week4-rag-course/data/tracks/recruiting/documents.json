@@ -1,0 +1,47 @@
+[
+  {
+    "doc_id": "rec-interview-rubric",
+    "title": "Structured Technical Interview Scoring Rubric",
+    "tenant_id": "tenant-rec-alpha",
+    "track": "recruiting",
+    "access_role": "all",
+    "source_uri": "kb://recruiting/rubric.md",
+    "text": "Every technical interview uses a 1-to-4 anchored rubric across problem decomposition, code correctness, production readiness, and communication. Interviewers must submit written evidence independently within 24 hours before viewing peer feedback to prevent anchoring bias."
+  },
+  {
+    "doc_id": "rec-offer-approval",
+    "title": "Compensation Band and Offer Approval Workflow",
+    "tenant_id": "tenant-rec-alpha",
+    "track": "recruiting",
+    "access_role": "recruiter",
+    "source_uri": "kb://recruiting/offer-workflow.md",
+    "text": "Offers within the P50 to P75 compensation band require hiring manager and finance partner sign-off. Any exception above P75 requires VP People approval with written market benchmark justification. Candidate contact jane.applicant@example.test (555-014-8821) must remain redacted in shared RAG summaries."
+  },
+  {
+    "doc_id": "rec-sourcing-slas",
+    "title": "Recruiting Pipeline SLAs and Candidate Experience",
+    "tenant_id": "tenant-rec-alpha",
+    "track": "recruiting",
+    "access_role": "all",
+    "source_uri": "kb://recruiting/slas.md",
+    "text": "Application screen responses must be sent within 3 business days. Onsite loop results must be communicated within 48 hours of debrief completion. Candidates who request feedback after a final loop receive structured strength and growth notes aligned to rubric dimensions."
+  },
+  {
+    "doc_id": "rec-tenant-beta-notes",
+    "title": "Beta Org Confidential Executive Search",
+    "tenant_id": "tenant-rec-beta",
+    "track": "recruiting",
+    "access_role": "all",
+    "source_uri": "kb://recruiting/beta-exec.md",
+    "text": "Beta Org executive search for Chief AI Officer targets a Q3 start date and uses an external retained search partner."
+  },
+  {
+    "doc_id": "rec-talentscreen-ml-jd",
+    "title": "TalentScreen JD — Senior Machine Learning Engineer (REQ-ML-402)",
+    "tenant_id": "tenant-rec-alpha",
+    "track": "recruiting",
+    "access_role": "all",
+    "source_uri": "kb://recruiting/jd-req-ml-402.md",
+    "text": "TalentScreen Job Description REQ-ML-402 for Senior Machine Learning Engineer requires mandatory exact skills Python, AWS, Snowflake, Kubernetes, and PyTorch, with 5 years production deployment experience. Equivalent semantic titles include AI Engineer, NLP Engineer, and Deep Learning Engineer."
+  }
+]

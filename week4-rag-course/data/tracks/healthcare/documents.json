@@ -1,0 +1,47 @@
+[
+  {
+    "doc_id": "hc-prior-auth-imaging",
+    "title": "Prior Authorization Criteria for Lumbar Spine MRI",
+    "tenant_id": "tenant-hc-clinicA",
+    "track": "healthcare",
+    "access_role": "all",
+    "source_uri": "kb://healthcare/prior-auth-mri.md",
+    "text": "Lumbar spine MRI prior authorization is approved when conservative therapy (physical therapy or NSAID regimen) has been documented for at least 6 weeks without symptom improvement, or immediately when red-flag neurological deficits such as progressive motor weakness or cauda equina signs are documented."
+  },
+  {
+    "doc_id": "hc-claims-coding",
+    "title": "Outpatient Claims Modifiers and Denial Appeals",
+    "tenant_id": "tenant-hc-clinicA",
+    "track": "healthcare",
+    "access_role": "billing",
+    "source_uri": "kb://healthcare/claims-appeals.md",
+    "text": "Denial code CO-50 indicates lack of medical necessity documentation. Appeals must include clinical progress notes, imaging orders, and CPT modifier 59 justification within 60 calendar days of the remittance advice date. Synthetic sample patient MRN-482910 (SSN 123-45-6789, email patient.demo@example.test) must be redacted on ingestion."
+  },
+  {
+    "doc_id": "hc-triage-escalation",
+    "title": "Nurse Triage Sepsis Screening Protocol",
+    "tenant_id": "tenant-hc-clinicA",
+    "track": "healthcare",
+    "access_role": "all",
+    "source_uri": "kb://healthcare/sepsis-triage.md",
+    "text": "Patients presenting with fever above 38.3 Celsius, heart rate above 90 bpm, and respiratory rate above 20 breaths per minute trigger an immediate SIRS screening alert and attending physician review within 15 minutes."
+  },
+  {
+    "doc_id": "hc-clinicB-formulary",
+    "title": "Clinic B Specialty Oncology Formulary",
+    "tenant_id": "tenant-hc-clinicB",
+    "track": "healthcare",
+    "access_role": "all",
+    "source_uri": "kb://healthcare/clinicb-formulary.md",
+    "text": "Clinic B specialty oncology biosimilar step-therapy requires documentation of prior infusion response."
+  },
+  {
+    "doc_id": "hc-snf-benefit-exclusions",
+    "title": "Call Center Benefit Policy — Skilled Nursing vs Custodial Care",
+    "tenant_id": "tenant-hc-clinicA",
+    "track": "healthcare",
+    "access_role": "all",
+    "source_uri": "kb://healthcare/snf-vs-custodial.md",
+    "text": "Covered Skilled Nursing Facility (SNF) rehabilitation visits (CPT 99213 outpatient follow-up included) require active daily skilled nursing or physical therapy goals. Benefit Exclusions: purely custodial care, routine bathing assistance without skilled therapy, and cosmetic procedures are explicitly excluded regardless of member tier."
+  }
+]

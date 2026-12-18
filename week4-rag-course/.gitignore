@@ -1,0 +1,11 @@
+.class/
+.practice/
+.candidate-state.md
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/runtime/
+logs/
+deployments/
+.env

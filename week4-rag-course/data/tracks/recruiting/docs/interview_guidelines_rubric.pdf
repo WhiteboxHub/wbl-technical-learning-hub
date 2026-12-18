@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 4 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1133 >>
+stream
+BT
+/F1 10.5 Tf
+50 750 Td
+14 TL
+(TalentScreen Interview Guidelines & Structured Scoring Rubric) Tj T*
+(=============================================================) Tj T*
+() Tj T*
+(Document Type: Interview Guidelines | Tenant: tenant-rec-alpha | Access: all) Tj T*
+() Tj T*
+(1. ANCHORED 1-TO-4 RUBRIC) Tj T*
+(Score 1 \(No Hire\): Missing core production concepts or cannot debug failing examples.) Tj T*
+(Score 2 \(Weak\): Understands theory but lacks live implementation, observability, or) Tj T*
+(safety depth.) Tj T*
+(Score 3 \(Hire\): Solid implementation, cites trade-offs, handles edge cases and tenant) Tj T*
+(boundaries.) Tj T*
+(Score 4 \(Strong Hire\): Production-grade systems thinking across cost, latency,) Tj T*
+(guardrails, and evaluation.) Tj T*
+() Tj T*
+(2. ANTI-ANCHORING FEEDBACK RULE) Tj T*
+(Interviewers must submit independent written rubric evidence within 24 hours of the) Tj T*
+(interview before viewing peer notes.) Tj T*
+() Tj T*
+(3. REQUIRED LOOP COVERAGE) Tj T*
+(Round 1: Data & RAG Ingestion Architecture. Round 2: Coding & Retrieval Debugging. Round) Tj T*
+(3: Security, PII & Cost Trade-offs.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000313 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1498
+%%EOF

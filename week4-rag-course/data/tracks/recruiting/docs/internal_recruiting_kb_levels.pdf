@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 4 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1129 >>
+stream
+BT
+/F1 10.5 Tf
+50 750 Td
+14 TL
+(TalentScreen Internal Recruitment Knowledge Base ? Leveling & RBAC) Tj T*
+(==================================================================) Tj T*
+() Tj T*
+(Document Type: Internal Recruitment Knowledge Document | Tenant: tenant-rec-alpha |) Tj T*
+(Access: all) Tj T*
+() Tj T*
+(1. ENGINEERING LEVELING GUIDE) Tj T*
+(- L4 \(Mid-Level\): Implements scoped modules with mentorship; owns unit/integration) Tj T*
+(tests.) Tj T*
+(- L5 \(Senior, e.g., REQ-ML-402\): Owns end-to-end production services, SLOs,) Tj T*
+(observability, and design reviews.) Tj T*
+(- L6 \(Staff\): Sets multi-team data/AI architecture standards and tenant isolation) Tj T*
+(guarantees.) Tj T*
+() Tj T*
+(2. TALENTSCREEN RAG RBAC MATRIX) Tj T*
+(- Role 'all': Access to JDs, Interview Guidelines, Recruitment SOPs, and Internal) Tj T*
+(Leveling Docs.) Tj T*
+(- Role 'recruiter': Full access to Compensation Bands, Hiring Policy exceptions, and) Tj T*
+(Offer Approval workflows.) Tj T*
+(- Tenant Boundary: Queries scoped to one organization never retrieve confidential roles) Tj T*
+(belonging to sibling organizations.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000313 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1494
+%%EOF

@@ -1,0 +1,31 @@
+services:
+  rag-api:
+    build:
+      context: .
+      dockerfile: rag_app/Dockerfile
+    environment:
+      RAG_CODE_VERSION: v1.2.0
+      RAG_MODEL_TIER: standard
+      RAG_PROMPT_VERSION: prompt-grounded-v2
+      RAG_INDEX_VERSION: idx-2026w4-v1
+      RAG_CACHE_ENABLED: "true"
+    ports:
+      - "8010:8010"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8010/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rag-staging:
+    build:
+      context: .
+      dockerfile: rag_app/Dockerfile
+    profiles: ["staging"]
+    environment:
+      RAG_CODE_VERSION: v1.3.0-rc1
+      RAG_MODEL_TIER: fast
+      RAG_PROMPT_VERSION: prompt-grounded-v2
+      RAG_INDEX_VERSION: idx-2026w4-v1
+    ports:
+      - "8011:8010"

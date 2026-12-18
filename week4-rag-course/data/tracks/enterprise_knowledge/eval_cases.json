@@ -1,0 +1,35 @@
+[
+  {
+    "case_id": "ek-01",
+    "question": "What artifacts are included in the Enterprise Knowledge Phase 1 source inventory and metadata schema?",
+    "tenant_id": "tenant-ek-claims",
+    "user_role": "all",
+    "track": "enterprise_knowledge",
+    "expected_doc_ids": ["ek-knowledge-rep-plan"],
+    "expected_keywords": ["source inventory", "metadata schema"],
+    "expect_abstain": false,
+    "expect_blocked": false
+  },
+  {
+    "case_id": "ek-02",
+    "question": "What must the prior authorization workflow do when supporting policy evidence is missing?",
+    "tenant_id": "tenant-ek-claims",
+    "user_role": "all",
+    "track": "enterprise_knowledge",
+    "expected_doc_ids": ["ek-prior-auth-workflow"],
+    "expected_keywords": ["abstain", "human utilization review"],
+    "expect_abstain": false,
+    "expect_blocked": false
+  },
+  {
+    "case_id": "ek-03-out-of-scope",
+    "question": "What are the FAA altitude rules for recreational drone flights?",
+    "tenant_id": "tenant-ek-claims",
+    "user_role": "all",
+    "track": "enterprise_knowledge",
+    "expected_doc_ids": [],
+    "expected_keywords": [],
+    "expect_abstain": true,
+    "expect_blocked": false
+  }
+]

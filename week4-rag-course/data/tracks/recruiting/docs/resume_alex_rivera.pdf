@@ -1,0 +1,67 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 4 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1656 >>
+stream
+BT
+/F1 10.5 Tf
+50 750 Td
+14 TL
+(Candidate Resume ? Alex Rivera \(Senior Machine Learning Engineer\)) Tj T*
+(=================================================================) Tj T*
+() Tj T*
+(Candidate Name: Alex Rivera) Tj T*
+(Desired Position: Senior Machine Learning Engineer / AI Engineer) Tj T*
+(Synthetic Contact \(for PII Redaction Demo\): alex.rivera@example.test | Phone:) Tj T*
+(555-201-4490) Tj T*
+() Tj T*
+(PROFESSIONAL SUMMARY) Tj T*
+(6 years of production experience building end-to-end RAG pipelines, distributed training) Tj T*
+(workflows, and Kubernetes microservices.) Tj T*
+() Tj T*
+(TECHNICAL SKILLS) Tj T*
+(Languages & ML: Python, PyTorch, HuggingFace Transformers, SentenceTransformers) Tj T*
+(\(e5-base-v2, all-MiniLM-L6-v2\), Cross-Encoders) Tj T*
+(Data & Vector Systems: Snowflake, Milvus, BM25 Hybrid Search, PostgreSQL, Redis) Tj T*
+(Cloud & MLOps: AWS \(S3, Lambda, Bedrock, EKS\), Docker, FastAPI, Langfuse, CloudWatch) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Lead ML Engineer, CloudScale AI \(2022?Present\):) Tj T*
+(- Designed multi-tenant Hybrid RAG retrieval combining Milvus HNSW dense vectors with) Tj T*
+(BM25 lexical matching and BGE reranking.) Tj T*
+(- Reduced median query latency from 2.8s to 640ms using Redis retrieval caching and) Tj T*
+(async FastAPI endpoints on AWS EKS.) Tj T*
+(ML Software Engineer, DataPulse Labs \(2020?2022\):) Tj T*
+(- Built Snowflake feature pipelines and PyTorch NLP classifiers deployed via Docker) Tj T*
+(containers.) Tj T*
+() Tj T*
+(EDUCATION & CERTIFICATIONS) Tj T*
+(M.S. Computer Science \(Machine Learning Specialization\); AWS Certified Machine Learning) Tj T*
+(- Specialty.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000313 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2021
+%%EOF

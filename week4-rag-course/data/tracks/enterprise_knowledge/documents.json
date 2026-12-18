@@ -1,0 +1,20 @@
+[
+  {
+    "doc_id": "ek-knowledge-rep-plan",
+    "title": "Enterprise Knowledge Track — Knowledge Representation & Source Inventory Plan",
+    "tenant_id": "tenant-ek-claims",
+    "track": "enterprise_knowledge",
+    "access_role": "all",
+    "source_uri": "kb://enterprise-knowledge/source-inventory.md",
+    "text": "The Enterprise Knowledge track covers healthcare claims and prior authorization workflows as a milestone skeleton. Phase 1 defines the source inventory (payer policy manuals, claim denial reason catalogs, prior-authorization submission checklists), metadata schema (tenant_id, payer_line, effective_date, access_role), and a working knowledge store supporting grounded retrieval and Friday workflow demonstration."
+  },
+  {
+    "doc_id": "ek-prior-auth-workflow",
+    "title": "Enterprise Knowledge Track — Prior Authorization Intake Workflow",
+    "tenant_id": "tenant-ek-claims",
+    "track": "enterprise_knowledge",
+    "access_role": "all",
+    "source_uri": "kb://enterprise-knowledge/prior-auth-workflow.md",
+    "text": "In the prior authorization workflow, an intake request captures procedure code, clinical rationale document references, and tenant scope before querying the knowledge store. When supporting policy evidence is missing from the indexed source inventory, the system must abstain and escalate to human utilization review rather than inventing policy rules."
+  }
+]

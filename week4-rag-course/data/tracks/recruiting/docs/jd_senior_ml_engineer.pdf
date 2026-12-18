@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 4 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1135 >>
+stream
+BT
+/F1 10.5 Tf
+50 750 Td
+14 TL
+(Job Description ? REQ-ML-402 Senior Machine Learning Engineer \(TalentScreen\)) Tj T*
+(========================================================================) Tj T*
+() Tj T*
+(Requisition ID: REQ-ML-402) Tj T*
+(Title: Senior Machine Learning Engineer \(Semantic Equivalents: AI Engineer, NLP) Tj T*
+(Engineer, Deep Learning Engineer\)) Tj T*
+(Department: Applied AI Platform | Tenant: tenant-rec-alpha | Compensation Band: P50?P75) Tj T*
+() Tj T*
+(MANDATORY TECHNICAL SKILLS) Tj T*
+(- Python \(5+ years production backend/ML engineering\)) Tj T*
+(- AWS \(S3, Lambda, Bedrock, or EKS\)) Tj T*
+(- Snowflake analytical data warehouse integration) Tj T*
+(- Kubernetes \(Docker orchestration & production scaling\)) Tj T*
+(- PyTorch and modern RAG architectures \(Hybrid BM25 + Vector Search, Cross-Encoder) Tj T*
+(Reranking\)) Tj T*
+() Tj T*
+(RESPONSIBILITIES) Tj T*
+(- Own offline document ingestion \(Docling parsing, semantic chunking with overlap, PII) Tj T*
+(redaction\).) Tj T*
+(- Deliver grounded LLM generation with citations, Langfuse tracing, and automated RAG) Tj T*
+(evaluation gates.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000313 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1500
+%%EOF
